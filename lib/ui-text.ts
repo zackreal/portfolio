@@ -79,6 +79,8 @@ export const ui = {
 
   contactTitle: { id: "Mau bekerja sama?", en: "Want to work together?" },
   contactText: { id: "Ceritakan pekerjaan atau masalah yang ingin dibereskan. Kalau belum jelas bentuknya, tidak apa-apa, kita bahas dulu.", en: "Tell me about the role or the problem you want solved. It does not have to be fully worked out, we can talk it through first." },
+  whatsapp: { id: "Chat WhatsApp", en: "WhatsApp" },
+  whatsappMessage: { id: "Halo Zacky, saya melihat portofolio kamu dan ingin ngobrol.", en: "Hi Zacky, I saw your portfolio and would like to talk." },
   copyEmail: { id: "Salin", en: "Copy" },
   copied: { id: "Email tersalin.", en: "Email copied." },
   copyFailed: { id: "Gagal menyalin. Pilih alamatnya lalu salin manual.", en: "Could not copy. Select the address and copy it manually." },

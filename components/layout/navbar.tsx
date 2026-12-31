@@ -5,7 +5,7 @@ import { Command, Menu, Moon, Sun, X } from "lucide-react";
 import { useEscape } from "@/hooks/use-escape";
 import type { Text } from "@/lib/content";
 import { useLang, useTheme } from "@/lib/preferences";
-import { BASE_PATH, site } from "@/lib/site";
+import { BASE_PATH, site, whatsappUrl } from "@/lib/site";
 import { ui } from "@/lib/ui-text";
 
 const links = [
@@ -74,6 +74,7 @@ export default function Navbar({ onToast }: { onToast: (message: string) => void
     ...links.map((link) => ({ label: link.label, run: () => goTo(`#${link.id}`) })),
     { label: ui.tryPricing, run: () => goTo(`${BASE_PATH}/yieldpulse`) },
     { label: ui.downloadCv, run: () => goTo(site.resume) },
+    { label: ui.whatsapp, run: () => goTo(whatsappUrl(t(ui.whatsappMessage))) },
     { label: { id: `Salin ${site.email}`, en: `Copy ${site.email}` }, run: copyEmail },
     { label: theme === "dark" ? ui.toLight : ui.toDark, run: toggleTheme },
   ];

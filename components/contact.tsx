@@ -4,7 +4,7 @@ import SectionTitle from "@/components/section-title";
 import { useState, type FormEvent, type MouseEvent } from "react";
 import { motion } from "framer-motion";
 import { useLang } from "@/lib/preferences";
-import { mailtoUrl, site } from "@/lib/site";
+import { mailtoUrl, site, whatsappUrl } from "@/lib/site";
 import { ui } from "@/lib/ui-text";
 import { REDUCED_MOTION } from "@/lib/use-media";
 
@@ -55,7 +55,8 @@ export default function Contact({ onToast }: { onToast: (message: string) => voi
         <div>
           <SectionTitle id="contact-title" text={t(ui.contactTitle)} />
           <p className="mt-4">{t(ui.contactText)}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5">
+          <a href={whatsappUrl(t(ui.whatsappMessage))} className="button store-button mt-6">{t(ui.whatsapp)} {site.whatsappLabel}</a>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5">
             <a href={`mailto:${site.email}`} className="plain-link font-semibold">{site.email}</a>
             <button type="button" onClick={copyEmail} className="plain-link">{t(ui.copyEmail)}</button>
           </div>
