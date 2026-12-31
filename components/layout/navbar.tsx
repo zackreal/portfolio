@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Command, Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Moon, Search, Sun } from "lucide-react";
+import { useReading } from "@/hooks/use-reading";
 import { useEscape } from "@/hooks/use-escape";
 import type { Text } from "@/lib/content";
 import { useLang, useTheme } from "@/lib/preferences";
@@ -17,32 +18,37 @@ const links = [
   { id: "contact", label: ui.navContact },
 ];
 
-/** Bagian yang sedang dibaca, untuk penanda di menu. */
-function useActiveSection() {
-  const [active, setActive] = useState("");
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
-      { rootMargin: "-40% 0px -55% 0px" },
-    );
-    ["home", ...links.map((link) => link.id)].forEach((id) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-    return () => observer.disconnect();
-  }, []);
-  return active;
-}
+const sectionIds = links.map((link) => link.id);
 
 export default function Navbar({ onToast }: { onToast: (message: string) => void }) {
   const { lang, t, toggleLang } = useLang();
   const { theme, toggleTheme } = useTheme();
-  const active = useActiveSection();
+  const marker = useRef<HTMLLIElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
+  const { active, isCompact } = useReading(sectionIds, marker);
+  const [hovered, setHovered] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const palette = useRef<HTMLDialogElement>(null);
 
   useEscape(isMenuOpen, () => setIsMenuOpen(false));
+
+  // Penanda meluncur ke menu yang ditunjuk kursor, lalu kembali ke bagian yang sedang dibaca.
+  const marked = hovered ?? active;
+  useLayoutEffect(() => {
+    const place = () => {
+      const link = menu.current?.querySelector<HTMLElement>(`[data-id="${marked}"]`);
+      const { style } = marker.current!;
+      style.opacity = link ? "1" : "0";
+      if (!link) return;
+      style.width = `${link.offsetWidth}px`;
+      style.transform = `translateX(${link.offsetLeft}px)`;
+    };
+    place();
+    const sizes = new ResizeObserver(place);
+    sizes.observe(menu.current!);
+    return () => sizes.disconnect();
+  }, [marked, lang]);
 
   function openPalette() {
     setQuery("");
@@ -80,37 +86,60 @@ export default function Navbar({ onToast }: { onToast: (message: string) => void
   ];
   const results = commands.filter((command) => t(command.label).toLowerCase().includes(query.trim().toLowerCase()));
 
+  const activeLabel = links.find((link) => link.id === active)?.label;
+
   return (
-    <header className="site-header">
+    <header className="site-header" data-compact={isCompact}>
       <a href="#main" className="button button-primary skip-link">{t(ui.skipToContent)}</a>
-      <nav aria-label={t(ui.mainNav)} className="wrap flex h-16 items-center justify-between gap-4">
-        <a href="#home" className="inline-flex min-h-11 min-w-11 items-center gap-3 text-lg font-extrabold"><span aria-hidden="true" className="logo-mark">Z</span><span className="sr-only sm:not-sr-only">Zacky Farel</span></a>
+      <nav aria-label={t(ui.mainNav)} className="nav-row">
+        <a href="#home" className="nav-home">
+          <span aria-hidden="true" className="logo-mark">Z</span>
+          <span className="nav-name">Zacky Farel</span>
+        </a>
+
+        <span key={active} aria-hidden="true" className="nav-place">{activeLabel && t(activeLabel)}</span>
+
+        <ul ref={menu} onPointerLeave={() => setHovered(null)} className="nav-links">
+          <li ref={marker} aria-hidden="true" className="nav-marker" data-hover={hovered !== null && hovered !== active} />
+          {links.slice(0, -1).map((link) => (
+            <li key={link.id}>
+              <a
+                href={`#${link.id}`}
+                data-id={link.id}
+                aria-current={active === link.id ? "true" : undefined}
+                onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(link.id)}
+                onFocus={() => setHovered(link.id)}
+                onBlur={() => setHovered(null)}
+                className="nav-link"
+              >
+                {t(link.label)}
+              </a>
+            </li>
+          ))}
+        </ul>
+
         <div className="flex items-center">
-          <ul className="mr-4 hidden gap-x-6 lg:flex">
-            {links.map((link) => (
-              <li key={link.id}>
-                <a href={`#${link.id}`} aria-current={active === link.id ? "true" : undefined} className="nav-link">{t(link.label)}</a>
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={openPalette} aria-label={t(ui.openPalette)} title={t(ui.openPalette)} className="icon-button">
-            <Command aria-hidden="true" className="size-[18px]" />
+          <button type="button" onClick={openPalette} aria-label={t(ui.openPalette)} title={t(ui.openPalette)} className="icon-button nav-search">
+            <Search aria-hidden="true" className="size-[18px]" />
           </button>
           <button type="button" onClick={toggleLang} aria-label={t(ui.switchLang)} className="icon-button">{lang === "id" ? "EN" : "ID"}</button>
           <button type="button" onClick={toggleTheme} aria-label={t(theme === "dark" ? ui.toLight : ui.toDark)} className="icon-button">
             {theme === "dark" ? <Sun aria-hidden="true" className="size-[18px]" /> : <Moon aria-hidden="true" className="size-[18px]" />}
           </button>
-          <button type="button" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-expanded={isMenuOpen} aria-controls="mobile-menu" aria-label={t(isMenuOpen ? ui.closeMenu : ui.openMenu)} className="icon-button lg:!hidden">
-            {isMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+          <a href="#contact" aria-current={active === "contact" ? "true" : undefined} className="button button-primary nav-contact">{t(ui.navContact)}</a>
+          <button type="button" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-expanded={isMenuOpen} aria-controls="mobile-menu" aria-label={t(isMenuOpen ? ui.closeMenu : ui.openMenu)} className="icon-button nav-toggle">
+            <span aria-hidden="true" /><span aria-hidden="true" />
           </button>
         </div>
       </nav>
 
-      <ul id="mobile-menu" hidden={!isMenuOpen} className="wrap border-t border-[var(--line)] py-2 lg:hidden">
-        {links.map((link) => (
-          <li key={link.id}><a href={`#${link.id}`} onClick={() => setIsMenuOpen(false)} className="flex h-12 items-center text-lg font-semibold">{t(link.label)}</a></li>
-        ))}
-      </ul>
+      <div id="mobile-menu" inert={!isMenuOpen} data-open={isMenuOpen} className="nav-sheet">
+        <ul>
+          {links.map((link) => (
+            <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "true" : undefined} onClick={() => setIsMenuOpen(false)}>{t(link.label)}</a></li>
+          ))}
+        </ul>
+      </div>
 
       <dialog
         ref={palette}

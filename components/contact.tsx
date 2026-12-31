@@ -1,117 +1,161 @@
 "use client";
 
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { Check, Copy } from "lucide-react";
 import SectionTitle from "@/components/section-title";
-import { useState, type FormEvent, type MouseEvent } from "react";
-import { motion } from "framer-motion";
+import { order, useReveal } from "@/hooks/use-reveal";
+import type { Text } from "@/lib/content";
 import { useLang } from "@/lib/preferences";
 import { mailtoUrl, site, whatsappUrl } from "@/lib/site";
 import { ui } from "@/lib/ui-text";
-import { REDUCED_MOTION } from "@/lib/use-media";
 
-type Hand = { id: number; x: number; y: number };
+const topics: { id: string; label: Text }[] = [
+  { id: "job", label: ui.topicJob },
+  { id: "collaboration", label: ui.topicCollaboration },
+  { id: "other", label: ui.topicOther },
+];
 
-export default function Contact({ onToast }: { onToast: (message: string) => void }) {
+const COPIED_DURATION = 2000;
+
+function watchClock(listener: () => void) {
+  const timer = window.setInterval(listener, 5000);
+  return () => window.clearInterval(timer);
+}
+
+/** Jam di Jakarta, supaya orang dari zona waktu lain tahu kapan pesannya kira-kira dibaca. */
+function JakartaTime() {
+  const { lang, t } = useLang();
+  const format = () => new Date().toLocaleTimeString(lang === "id" ? "id-ID" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+  const time = useSyncExternalStore(watchClock, format, () => "");
+  return <>{t(ui.jakarta)}{time && `, ${time}`} (GMT+7)</>;
+}
+
+function CopyEmail({ onError }: { onError: () => void }) {
   const { t } = useLang();
-  const [highFives, setHighFives] = useState(0);
-  const [hands, setHands] = useState<Hand[]>([]);
-  const [isFlying, setIsFlying] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
 
-  function openDraft(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name"));
-    const url = mailtoUrl(`${t(ui.mailSubject)} ${name}`, `${data.get("message")}\n\n${name}\n${data.get("email")}`);
-    const send = () => {
-      window.location.assign(url);
-      onToast(t(ui.draftOpened));
-    };
-    if (matchMedia(REDUCED_MOTION).matches) return send();
-    // Formulirnya terlipat jadi pesawat kertas dulu, baru aplikasi email dibuka.
-    setIsFlying(true);
-    window.setTimeout(send, 1100);
-    window.setTimeout(() => setIsFlying(false), 1700);
-  }
-
-  async function copyEmail() {
+  async function copy() {
     try {
       await navigator.clipboard.writeText(site.email);
-      onToast(t(ui.copied));
+      setIsCopied(true);
+      window.setTimeout(() => setIsCopied(false), COPIED_DURATION);
     } catch {
-      onToast(t(ui.copyFailed));
+      onError();
     }
   }
 
-  function giveHighFive(event: MouseEvent<HTMLButtonElement>) {
-    const box = event.currentTarget.getBoundingClientRect();
-    const count = highFives + 1;
-    setHighFives(count);
-    setHands((current) => [...current, { id: count, x: event.clientX - box.left, y: event.clientY - box.top }]);
-    if (count === 1) onToast(t(ui.highFiveThanks));
+  return (
+    <button type="button" onClick={copy} className="contact-copy">
+      {isCopied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
+      <span aria-live="polite">{t(isCopied ? ui.copiedShort : ui.copyEmail)}</span>
+      <span className="sr-only"> email</span>
+    </button>
+  );
+}
+
+export default function Contact({ onToast }: { onToast: (message: string) => void }) {
+  const { t } = useLang();
+  const list = useReveal<HTMLDListElement>();
+  const form = useRef<HTMLFormElement>(null);
+  const [errors, setErrors] = useState<{ name?: boolean; message?: boolean }>({});
+  const [opened, setOpened] = useState<"whatsapp" | "email" | null>(null);
+
+  function openMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const read = (field: string) => String(data.get(field) ?? "").trim();
+    const [name, company, message] = [read("name"), read("company"), read("message")];
+    const missing = { name: !name, message: !message };
+    setErrors(missing);
+    if (missing.name || missing.message) {
+      setOpened(null);
+      form.current!.querySelector<HTMLElement>(missing.name ? "#contact-name" : "#contact-message")!.focus();
+      return;
+    }
+
+    const topic = t(topics.find(({ id }) => id === read("topic"))!.label);
+    const sender = company ? `${name}, ${company}` : name;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (submitter?.value === "email") {
+      setOpened("email");
+      window.location.assign(mailtoUrl(`${topic}: ${sender}`, `${message}\n\n${sender}`));
+    } else {
+      setOpened("whatsapp");
+      window.open(whatsappUrl(`${topic}\n${sender}\n\n${message}`), "_blank", "noopener");
+    }
   }
 
+  const clearError = (field: "name" | "message") => () => errors[field] && setErrors({ ...errors, [field]: false });
+
   return (
-    <section id="contact" aria-labelledby="contact-title" className="wide">
-      <div className="panel panel-solid grid items-center gap-x-14 gap-y-12 lg:grid-cols-[2fr_3fr]">
-        <div>
-          <SectionTitle id="contact-title" text={t(ui.contactTitle)} />
-          <p className="mt-4">{t(ui.contactText)}</p>
-          <a href={whatsappUrl(t(ui.whatsappMessage))} className="button store-button mt-6">{t(ui.whatsapp)} {site.whatsappLabel}</a>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5">
-            <a href={`mailto:${site.email}`} className="plain-link font-semibold">{site.email}</a>
-            <button type="button" onClick={copyEmail} className="plain-link">{t(ui.copyEmail)}</button>
+    <section id="contact" aria-labelledby="contact-title" className="wrap contact">
+      <div className="contact-head">
+        <SectionTitle id="contact-title" text={t(ui.contactTitle)} />
+        <p className="text-lg leading-8">{t(ui.contactText)}</p>
+      </div>
+
+      <div className="contact-body">
+        <dl ref={list} className="contact-list">
+          <div className="reveal-wipe" style={order(0)}>
+            <dt>Email</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a><CopyEmail onError={() => onToast(t(ui.copyFailed))} /></dd>
           </div>
-          <a href={mailtoUrl(t(ui.scheduleSubject), t(ui.scheduleBody))} className="plain-link">{t(ui.schedule)}</a>
+          <div className="reveal-wipe" style={order(1)}>
+            <dt>WhatsApp</dt>
+            <dd><a href={whatsappUrl(t(ui.whatsappMessage))}>{site.whatsappLabel}</a></dd>
+          </div>
+          {site.linkedin && (
+            <div className="reveal-wipe" style={order(2)}>
+              <dt>LinkedIn</dt>
+              <dd><a href={site.linkedin}>{site.linkedin.replace("https://www.linkedin.com/", "")}</a></dd>
+            </div>
+          )}
+          <div className="reveal-wipe" style={order(3)}>
+            <dt>{t(ui.location)}</dt>
+            <dd><JakartaTime /></dd>
+          </div>
+          <div className="reveal-wipe" style={order(4)}>
+            <dt>{t(ui.factOpen)}</dt>
+            <dd>{t(ui.factOpenValue)}</dd>
+          </div>
+        </dl>
 
-          <p className="mt-10">{t(ui.highFiveText)}</p>
-          <button type="button" onClick={giveHighFive} aria-label={t(ui.highFive)} className="high-five">
-            <span aria-hidden="true">🖐️</span>
-            {highFives > 0 && <span className="high-five-count">{highFives}</span>}
-            {hands.map((hand) => (
-              <motion.span
-                key={hand.id}
-                aria-hidden="true"
-                initial={{ opacity: 1, y: 0, scale: 1 }}
-                animate={{ opacity: 0, y: -70, scale: 1.8 }}
-                transition={{ duration: 0.8 }}
-                onAnimationComplete={() => setHands((current) => current.filter(({ id }) => id !== hand.id))}
-                className="pointer-events-none absolute text-xl"
-                style={{ left: hand.x, top: hand.y }}
-              >
-                🖐️
-              </motion.span>
-            ))}
-          </button>
-        </div>
-
-        <div className="relative">
-        {isFlying && (
-          <svg aria-hidden="true" viewBox="0 0 120 100" className="paper-plane">
-            <path d="M4 46 116 4 78 92 52 62z" fill="#ffffff" />
-            <path d="M116 4 52 62l-4 32 14-22z" fill="var(--tone-2)" />
-            <path d="M116 4 4 46l48 16z" fill="var(--tone-0)" />
-          </svg>
-        )}
-        <form onSubmit={openDraft} inert={isFlying} data-flying={isFlying} className="paper-form world">
+        <form ref={form} onSubmit={openMessage} noValidate className="contact-form world">
+          <fieldset>
+            <legend className="mb-2 font-semibold">{t(ui.formTopic)}</legend>
+            <div className="topics">
+              {topics.map((topic, index) => (
+                <label key={topic.id}>
+                  <input type="radio" name="topic" value={topic.id} defaultChecked={index === 0} className="sr-only" />
+                  {t(topic.label)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="contact-name" className="mb-2 block font-semibold">{t(ui.formName)}</label>
-              <input id="contact-name" name="name" type="text" autoComplete="name" required className="field" />
+              <input id="contact-name" name="name" type="text" autoComplete="name" required aria-invalid={errors.name} aria-describedby={errors.name ? "contact-name-error" : undefined} onInput={clearError("name")} className="field" />
+              {errors.name && <p id="contact-name-error" className="field-error">{t(ui.errorName)}</p>}
             </div>
             <div>
-              <label htmlFor="contact-email" className="mb-2 block font-semibold">{t(ui.formEmail)}</label>
-              <input id="contact-email" name="email" type="email" autoComplete="email" required className="field" />
+              <label htmlFor="contact-company" className="mb-2 block font-semibold">{t(ui.formCompany)} <span className="font-normal text-[var(--ink-soft)]">({t(ui.optional)})</span></label>
+              <input id="contact-company" name="company" type="text" autoComplete="organization" className="field" />
             </div>
           </div>
           <div>
             <label htmlFor="contact-message" className="mb-2 block font-semibold">{t(ui.formMessage)}</label>
-            <textarea id="contact-message" name="message" rows={6} required className="field" />
+            <textarea id="contact-message" name="message" rows={5} required aria-invalid={errors.message} aria-describedby={errors.message ? "contact-message-error" : undefined} onInput={clearError("message")} className="field" />
+            {errors.message && <p id="contact-message-error" className="field-error">{t(ui.errorMessage)}</p>}
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <button type="submit" className="button button-primary">{t(ui.formSend)}</button>
-            <p className="max-w-[28em] flex-1 basis-64 text-sm text-[var(--ink-soft)]">{t(ui.formNote)}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <button type="submit" value="whatsapp" className="button button-primary">{t(ui.sendWhatsapp)}</button>
+            <button type="submit" value="email" className="button button-outline">{t(ui.sendEmail)}</button>
           </div>
+          <p role="status" className="text-base leading-6 text-[var(--ink-soft)]">
+            {t(opened === "whatsapp" ? ui.openedWhatsapp : opened === "email" ? ui.openedEmail : ui.formNote)}
+          </p>
         </form>
-        </div>
       </div>
     </section>
   );

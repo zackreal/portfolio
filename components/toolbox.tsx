@@ -44,7 +44,7 @@ function StackRow({ row, active, onHover, onPick }: { row: Row; active: string |
   return (
     <div ref={list} className="stack-row" data-dim={active !== null && !row.stack.includes(active)}>
       <h3 className="flex items-center gap-4 text-2xl font-extrabold leading-7 sm:text-3xl sm:leading-9">
-        {row.symbol && <span className="symbol-tile world world-sky"><ProjectSymbol name={row.symbol} /></span>}
+        {row.symbol && <span className="symbol-tile"><ProjectSymbol name={row.symbol} /></span>}
         {row.name}
       </h3>
       <ul className="flex flex-wrap gap-2.5">

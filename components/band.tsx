@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type Tone = "plain" | "tint";
+type Tone = "plain" | "tint" | "deep";
 
 interface BandProps {
   tone: Tone;

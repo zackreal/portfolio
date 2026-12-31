@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { REDUCED_MOTION } from "@/lib/use-media";
 
 const WIDE_SCREEN = "(min-width: 1024px)";
-const TOP = 80;
+const TOP = 92;
 /** Tepi kartu sebelumnya yang tetap mengintip di atas tumpukan. */
 const PEEK = 12;
 

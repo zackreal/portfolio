@@ -330,7 +330,7 @@ export class DeskGame {
     }
     context.fillStyle = this.palette.paper[kind];
     context.beginPath();
-    context.roundRect(x - trayWidth / 2, y + 16, trayWidth, 62, 12);
+    context.roundRect(x - trayWidth / 2, y + 16, trayWidth, 62, 6);
     context.fill();
     context.fillStyle = this.palette.ink;
     context.textAlign = "center";

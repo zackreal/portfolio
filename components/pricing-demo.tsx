@@ -111,8 +111,8 @@ export default function PricingDemo() {
   return (
     <>
       <header className="site-header">
-        <div className="wrap flex h-16 items-center justify-between gap-4">
-          <Link href="/#yieldpulse" className="inline-flex min-h-11 items-center gap-3 font-bold"><span aria-hidden="true" className="logo-mark">Z</span>{t(pricing.back)}</Link>
+        <div className="nav-row">
+          <Link href="/#yieldpulse" className="nav-home"><span aria-hidden="true" className="logo-mark">Z</span><span>{t(pricing.back)}</span></Link>
           <div className="flex">
             <button type="button" onClick={toggleLang} aria-label={t(ui.switchLang)} className="icon-button">{lang === "id" ? "EN" : "ID"}</button>
             <button type="button" onClick={toggleTheme} aria-label={t(theme === "dark" ? ui.toLight : ui.toDark)} className="icon-button">

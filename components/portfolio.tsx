@@ -51,9 +51,9 @@ export default function Portfolio({ photo, certificateImages }: PortfolioProps) 
         <Band tone="tint" after="plain"><Experience /></Band>
         <Band tone="plain" after="tint" isFlipped><Toolbox /></Band>
         <Band tone="tint" after="plain"><Certificates images={certificateImages} /></Band>
-        <Band tone="plain" after="tint" isFlipped><Contact onToast={showToast} /></Band>
+        <Band tone="deep" after="tint" isFlipped><Contact onToast={showToast} /></Band>
       </main>
-      <Footer />
+      <div className="tone-deep"><Footer /></div>
       <FloatingAudioPlayer />
     </>
   );

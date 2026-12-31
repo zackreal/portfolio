@@ -8,7 +8,7 @@ const damion = Damion({ variable: "--font-signature", weight: "400", subsets: ["
 
 const title = "Zacky Farel Muhammad, web developer";
 const description =
-  "Frontend developer and Information Systems student at UPN \"Veteran\" Jakarta. See Bumi Charcoal, CleanKilo, YieldPulse, and JurusanKu.";
+  "Frontend developer in Jakarta. See Bumi Charcoal, CleanKilo, YieldPulse, and JurusanKu.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zackreal.github.io/portfolio/"),

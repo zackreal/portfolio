@@ -10,7 +10,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/zacky-farel" as string | null,
   /** Format internasional tanpa tanda plus, sesuai aturan tautan wa.me. */
   whatsapp: "6281285459889",
-  whatsappLabel: "0812-8545-9889",
+  whatsappLabel: "+62 812-8545-9889",
   instagram: "https://instagram.com/zavilum" as string | null,
 };
 
