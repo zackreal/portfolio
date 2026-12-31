@@ -1,12 +1,14 @@
 import {
-  AmbientLight, CanvasTexture, Color, DirectionalLight, DoubleSide, Fog, InstancedMesh, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  AmbientLight, CanvasTexture, Color, DirectionalLight, DoubleSide, Fog, InstancedMesh, MeshStandardMaterial,
+  Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from "three";
 import { drawPaper, pageFont, type PaperKind } from "@/lib/paper-art";
 
 const KINDS: PaperKind[] = ["order", "laundry", "price", "report"];
 const CAMERA_DISTANCE = 9;
 const FIELD_OF_VIEW = 45;
+/** Batas pengaruh ruang nama, dalam kelipatan ukuran elipsnya. */
+const CLEAR_EDGE = 1.9;
 const PAPER_SIZE = { width: 0.92, height: 1.18 };
 
 interface Sheet {
@@ -50,28 +52,8 @@ function createPaperGeometry() {
   return geometry;
 }
 
-function createNameTexture(color: string, accent: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 2048;
-  canvas.height = 900;
-  const context = canvas.getContext("2d")!;
-  context.textAlign = "center";
-  context.fillStyle = color;
-  context.font = `800 350px ${pageFont()}`;
-  context.letterSpacing = "-16px";
-  context.fillText("Zacky Farel", 1016, 390);
-  context.fillStyle = accent;
-  context.font = 'italic 700 400px "Times New Roman", serif';
-  context.letterSpacing = "-8px";
-  context.fillText("Muhammad", 1016, 740);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
 /**
- * Badai kertas yang berputar mengelilingi nama, lalu tersusun menjadi empat tumpukan
+ * Badai kertas yang berputar mengelilingi nama (teks biasa di atas kanvas), lalu tersusun menjadi empat tumpukan
  * mengikuti `progress` (0 berarti badai, 1 berarti rapi).
  */
 export class PaperStorm {
@@ -80,10 +62,11 @@ export class PaperStorm {
   private camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 40);
   private sheets: Sheet[] = [];
   private meshes: InstancedMesh[] = [];
-  private name: Mesh<PlaneGeometry, MeshBasicMaterial>;
   private pointer = new Vector3(0, 0, -100);
   private previousPointer = new Vector3(0, 0, -100);
   private view = { width: 1, height: 1 };
+  /** Ruang kosong berbentuk elips di sekitar nama, dalam satuan adegan pada kedalaman 0. */
+  private clearing = { x: 0, y: 0, width: 0, height: 0 };
   private progress = 0;
   private frame = 0;
   private lastTime = 0;
@@ -136,8 +119,6 @@ export class PaperStorm {
       });
     }
 
-    this.name = new Mesh(new PlaneGeometry(1, 900 / 2048), new MeshBasicMaterial({ transparent: true, depthWrite: false }));
-    this.scene.add(this.name);
     this.setTheme();
     this.resize();
   }
@@ -146,10 +127,6 @@ export class PaperStorm {
     const style = getComputedStyle(document.documentElement);
     const background = style.getPropertyValue("--bg").trim();
     this.scene.fog = new Fog(new Color(background), CAMERA_DISTANCE - 1, CAMERA_DISTANCE + 9);
-    this.name.material.map?.dispose();
-    this.name.material.map = createNameTexture(style.getPropertyValue("--ink").trim(), style.getPropertyValue("--signature").trim());
-    this.name.material.fog = false;
-    this.name.material.needsUpdate = true;
     this.renderOnce();
   }
 
@@ -167,6 +144,38 @@ export class PaperStorm {
   movePointer(x: number, y: number) {
     const box = this.canvas.getBoundingClientRect();
     this.pointer.set(((x - box.left) / box.width - 0.5) * this.view.width, -((y - box.top) / box.height - 0.5) * this.view.height, 0);
+  }
+
+  /** Titik tengah dan ukuran nama dalam piksel kanvas. */
+  setClearing(centerX: number, centerY: number, width: number, height: number) {
+    const scale = this.view.height / this.canvas.clientHeight;
+    this.clearing = {
+      x: centerX * scale - this.view.width / 2,
+      y: this.view.height / 2 - centerY * scale,
+      width: (width / 2) * scale,
+      height: (height / 2) * scale,
+    };
+    this.renderOnce();
+  }
+
+  /** Menggeser kertas keluar dari ruang nama. Kertas yang jauh di belakang boleh lewat. */
+  private keepClear(position: Vector3) {
+    const { clearing } = this;
+    const strength = smooth((position.z + 5) / 2);
+    if (clearing.width === 0 || strength === 0) return;
+    // Dihitung di layar, karena kertas yang dekat kamera tampak lebih besar dan lebih ke pinggir.
+    const zoom = CAMERA_DISTANCE / (CAMERA_DISTANCE - position.z);
+    const reachX = clearing.width + 0.35 * zoom;
+    const reachY = clearing.height + 0.6 * zoom;
+    const x = position.x * zoom - clearing.x;
+    const y = position.y * zoom - clearing.y || 0.01;
+    const distance = Math.hypot(x / reachX, y / reachY);
+    if (distance >= CLEAR_EDGE) return;
+    // Jarak 0 sampai CLEAR_EDGE dipetakan ke 1 sampai CLEAR_EDGE, jadi kertas menyebar dan tidak menumpuk di tepi.
+    const wanted = 1 + (distance * (CLEAR_EDGE - 1)) / CLEAR_EDGE;
+    const push = 1 + (wanted / Math.max(distance, 0.05) - 1) * strength;
+    position.x = (x * push + clearing.x) / zoom;
+    position.y = (y * push + clearing.y) / zoom;
   }
 
   /** Embusan angin saat diklik. */
@@ -200,8 +209,6 @@ export class PaperStorm {
       mesh.dispose();
     });
     this.meshes[0].geometry.dispose();
-    this.name.material.map?.dispose();
-    this.name.material.dispose();
     this.renderer.dispose();
   }
 
@@ -234,13 +241,12 @@ export class PaperStorm {
     this.sheets.forEach((sheet) => {
       const angle = sheet.start + this.time * sheet.speed;
       const z = Math.sin(angle) * sheet.radius * 0.72 - 1.4;
-      // Kertas yang lewat di dekat kamera digeser ke atas atau bawah, supaya nama tetap terbaca.
-      const clearance = Math.max(0, z) * 0.62 * Math.sign(sheet.height || 1);
       helper.position.set(
         Math.cos(angle) * sheet.radius * spread,
-        sheet.height + clearance + Math.sin(this.time * 0.7 + sheet.wobble) * 0.35,
-        Math.min(z, 3.6),
+        sheet.height + Math.sin(this.time * 0.7 + sheet.wobble) * 0.35,
+        Math.min(z, 2.6),
       );
+      this.keepClear(helper.position);
 
       const settled = smooth(this.progress * 1.55 - sheet.delay * 0.55);
       if (seconds > 0) {
@@ -276,11 +282,6 @@ export class PaperStorm {
     this.meshes.forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
     this.gust = Math.max(0, this.gust - seconds * 2.5);
 
-    const leave = smooth(this.progress * 1.8);
-    const nameWidth = Math.min(this.view.width * (isNarrow ? 0.94 : 0.82), 11.5);
-    this.name.scale.setScalar(nameWidth * (1 - leave * 0.35));
-    this.name.position.set(0, (isNarrow ? 1.05 : 0.75) + leave * this.view.height * 0.55, 0);
-    this.name.material.opacity = 1 - leave;
     this.camera.position.x += ((this.pointer.z < -50 ? 0 : this.pointer.x * 0.07) - this.camera.position.x) * 0.05;
     this.camera.lookAt(0, 0, 0);
   }

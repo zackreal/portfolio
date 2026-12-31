@@ -41,7 +41,7 @@ export default function Portfolio({ photo, certificateImages }: PortfolioProps) 
       <ToastNotification message={toast} />
       <Navbar onToast={showToast} />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Hero />
+        <Hero isOpen={!isGreeting} />
         <About photo={photo} />
         <Projects />
         <DeskGame />

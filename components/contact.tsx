@@ -1,10 +1,12 @@
 "use client";
 
+import SectionTitle from "@/components/section-title";
 import { useState, type FormEvent, type MouseEvent } from "react";
 import { motion } from "framer-motion";
 import { useLang } from "@/lib/preferences";
 import { mailtoUrl, site } from "@/lib/site";
 import { ui } from "@/lib/ui-text";
+import { REDUCED_MOTION } from "@/lib/use-media";
 
 type Hand = { id: number; x: number; y: number };
 
@@ -12,13 +14,22 @@ export default function Contact({ onToast }: { onToast: (message: string) => voi
   const { t } = useLang();
   const [highFives, setHighFives] = useState(0);
   const [hands, setHands] = useState<Hand[]>([]);
+  const [isFlying, setIsFlying] = useState(false);
 
   function openDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name"));
-    window.location.assign(mailtoUrl(`${t(ui.mailSubject)} ${name}`, `${data.get("message")}\n\n${name}\n${data.get("email")}`));
-    onToast(t(ui.draftOpened));
+    const url = mailtoUrl(`${t(ui.mailSubject)} ${name}`, `${data.get("message")}\n\n${name}\n${data.get("email")}`);
+    const send = () => {
+      window.location.assign(url);
+      onToast(t(ui.draftOpened));
+    };
+    if (matchMedia(REDUCED_MOTION).matches) return send();
+    // Formulirnya terlipat jadi pesawat kertas dulu, baru aplikasi email dibuka.
+    setIsFlying(true);
+    window.setTimeout(send, 1100);
+    window.setTimeout(() => setIsFlying(false), 1700);
   }
 
   async function copyEmail() {
@@ -42,7 +53,7 @@ export default function Contact({ onToast }: { onToast: (message: string) => voi
     <section id="contact" aria-labelledby="contact-title" className="wide py-28">
       <div className="panel panel-indigo grid items-center gap-x-14 gap-y-12 lg:grid-cols-[2fr_3fr]">
         <div>
-          <h2 id="contact-title" className="section-title">{t(ui.contactTitle)}</h2>
+          <SectionTitle id="contact-title" text={t(ui.contactTitle)} />
           <p className="mt-4">{t(ui.contactText)}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5">
             <a href={`mailto:${site.email}`} className="plain-link font-semibold">{site.email}</a>
@@ -71,7 +82,15 @@ export default function Contact({ onToast }: { onToast: (message: string) => voi
           </button>
         </div>
 
-        <form onSubmit={openDraft} className="paper-form world">
+        <div className="relative">
+        {isFlying && (
+          <svg aria-hidden="true" viewBox="0 0 120 100" className="paper-plane">
+            <path d="M4 46 116 4 78 92 52 62z" fill="#ffffff" />
+            <path d="M116 4 52 62l-4 32 14-22z" fill="#a9b0fb" />
+            <path d="M116 4 4 46l48 16z" fill="#e2e4ff" />
+          </svg>
+        )}
+        <form onSubmit={openDraft} inert={isFlying} data-flying={isFlying} className="paper-form world">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="contact-name" className="mb-2 block font-semibold">{t(ui.formName)}</label>
@@ -91,6 +110,7 @@ export default function Contact({ onToast }: { onToast: (message: string) => voi
             <p className="max-w-[28em] flex-1 basis-64 text-sm text-[var(--ink-soft)]">{t(ui.formNote)}</p>
           </div>
         </form>
+        </div>
       </div>
     </section>
   );

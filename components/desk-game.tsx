@@ -1,5 +1,6 @@
 "use client";
 
+import SectionTitle from "@/components/section-title";
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { DeskGame as Engine, GAME_SECONDS, MAX_MISTAKES, TRAYS, type GameState } from "@/lib/desk-game";
@@ -103,7 +104,7 @@ export default function DeskGame() {
   return (
     <section id="game" aria-labelledby="game-title" className="wide pt-24">
       <div className="px-2 sm:px-6">
-        <h2 id="game-title" className="section-title">{t(game.title)}</h2>
+        <SectionTitle id="game-title" text={t(game.title)} />
         <p className="mt-3 max-w-[42em]">{t(game.lead)}</p>
       </div>
       <div className="game">

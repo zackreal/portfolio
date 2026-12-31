@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import HeroName from "@/components/hero-name";
 import ProjectSymbol, { type SymbolName } from "@/components/symbols";
 import type { Text } from "@/lib/content";
 import type { PaperStorm } from "@/lib/paper-storm";
@@ -19,14 +20,15 @@ const piles: { id: SymbolName; name: string; kind: Text }[] = [
 /** Tumpukan dianggap selesai sedikit sebelum akhir guliran, supaya sempat dilihat. */
 const SORTED_AT = 0.72;
 
-export default function Hero() {
+/** `isOpen` bernilai true setelah layar sapaan pergi. */
+export default function Hero({ isOpen }: { isOpen: boolean }) {
   const { t } = useLang();
   const { theme } = useTheme();
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const name = useRef<HTMLHeadingElement>(null);
   const storm = useRef<PaperStorm | null>(null);
   const [phase, setPhase] = useState<"storm" | "sorting" | "sorted">("storm");
-  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const element = section.current;
@@ -51,6 +53,7 @@ export default function Hero() {
         const travel = element!.offsetHeight - innerHeight;
         const progress = Math.max(0, Math.min(1, -element!.getBoundingClientRect().top / travel / SORTED_AT));
         scene.targetProgress = progress;
+        element!.style.setProperty("--leave", Math.min(1, progress * 2.2).toFixed(3));
         setPhase(progress < 0.12 ? "storm" : progress < 0.85 ? "sorting" : "sorted");
         if (matchMedia(REDUCED_MOTION).matches) scene.renderOnce();
       };
@@ -61,14 +64,21 @@ export default function Hero() {
         scene.blow();
       };
       const visibility = new IntersectionObserver(([entry]) => (entry.isIntersecting ? scene.start() : scene.stop()));
-      const sizes = new ResizeObserver(() => scene.resize());
+      // Kertas diberi tahu letak nama supaya terbang mengelilinginya.
+      const measure = () => {
+        scene.resize();
+        const heading = name.current;
+        // offsetLeft dan offsetTop menunjuk titik tengahnya, karena judul digeser -50% lewat CSS.
+        if (heading) scene.setClearing(heading.offsetLeft, heading.offsetTop, heading.offsetWidth, heading.offsetHeight);
+      };
+      const sizes = new ResizeObserver(measure);
       visibility.observe(element!);
       sizes.observe(target!);
+      if (name.current) sizes.observe(name.current);
       addEventListener("scroll", readScroll, { passive: true });
       element!.addEventListener("pointermove", move);
       element!.addEventListener("pointerdown", blow);
       readScroll();
-      setIsReady(true);
       cleanUp = () => {
         visibility.disconnect();
         sizes.disconnect();
@@ -97,12 +107,10 @@ export default function Hero() {
   }
 
   return (
-    <section id="home" ref={section} className="storm" data-phase={phase} data-ready={isReady}>
+    <section id="home" ref={section} className="storm" data-phase={phase}>
       <div className="storm-view">
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
-        <h1 className="storm-name">
-          Zacky Farel <span className="signature">Muhammad</span>
-        </h1>
+        <HeroName ref={name} isWriting={isOpen} />
 
         <div className="storm-intro wrap">
           <p className="max-w-[27em] text-lg leading-7 sm:text-xl sm:leading-8">{t(ui.heroText)}</p>

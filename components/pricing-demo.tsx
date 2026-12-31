@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import Footer from "@/components/layout/footer";
+import SectionTitle from "@/components/section-title";
 import PriceMap from "@/components/price-map";
 import StoreShelf, { type ShelfState } from "@/components/store-shelf";
 import type { Text } from "@/lib/content";
@@ -123,7 +124,7 @@ export default function PricingDemo() {
 
       <main id="main" className="wide pb-20 pt-12">
         <div className="px-2 sm:px-6">
-          <h1 className="section-title">{t(pricing.title)}</h1>
+          <SectionTitle as="h1" text={t(pricing.title)} />
           <p className="mt-4 max-w-[42em]">{t(pricing.lead)}</p>
         </div>
 

@@ -1,18 +1,28 @@
 "use client";
 
+import SectionTitle from "@/components/section-title";
 import Link from "next/link";
+import { Fragment, type FocusEvent } from "react";
 import Screenshots from "@/components/screenshots";
 import ProjectSymbol from "@/components/symbols";
+import { useCardStack } from "@/hooks/use-card-stack";
 import { projects, type Project } from "@/lib/content";
 import { useLang } from "@/lib/preferences";
 import { ui } from "@/lib/ui-text";
 
 function ProjectPanel({ project, isFlipped }: { project: Project; isFlipped: boolean }) {
   const { t } = useLang();
+
+  /** Kartu yang sedang tertutup dibuka lagi saat isinya dituju dengan keyboard. */
+  function reveal(event: FocusEvent<HTMLElement>) {
+    const isCovered = Number(event.currentTarget.style.getPropertyValue("--covered")) > 0.2;
+    if (isCovered && event.target.matches(":focus-visible")) document.getElementById(project.id)?.scrollIntoView();
+  }
+
   return (
-    <article id={project.id} className={`panel world world-${project.id}`} data-flipped={isFlipped}>
+    <article aria-labelledby={`${project.id}-title`} onFocus={reveal} className={`stack-card world world-${project.id}`} data-flipped={isFlipped}>
       <header className="project-head">
-        <h3 className="project-title">
+        <h3 id={`${project.id}-title`} className="project-title">
           <span className="symbol-tile symbol-tile-large"><ProjectSymbol name={project.id} className="size-9" /></span>
           {project.name}
         </h3>
@@ -36,14 +46,20 @@ function ProjectPanel({ project, isFlipped }: { project: Project; isFlipped: boo
 
 export default function Projects() {
   const { t } = useLang();
+  const stack = useCardStack<HTMLDivElement>();
   return (
     <section id="projects" aria-labelledby="projects-title" className="wide pt-16">
       <div className="px-2 sm:px-6">
-        <h2 id="projects-title" className="section-title">{t(ui.projectsTitle)}</h2>
+        <SectionTitle id="projects-title" text={t(ui.projectsTitle)} />
         <p className="mt-3 max-w-[42em]">{t(ui.projectsLead)}</p>
       </div>
-      <div className="mt-10 grid gap-6">
-        {projects.map((project, index) => <ProjectPanel key={project.id} project={project} isFlipped={index % 2 === 1} />)}
+      <div ref={stack} className="stack">
+        {projects.map((project, index) => (
+          <Fragment key={project.id}>
+            <span id={project.id} />
+            <ProjectPanel project={project} isFlipped={index % 2 === 1} />
+          </Fragment>
+        ))}
       </div>
     </section>
   );

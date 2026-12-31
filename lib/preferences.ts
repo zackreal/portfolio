@@ -1,7 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { Lang, Text } from "@/lib/content";
+import { setTransitionOrigin, transitionPage } from "@/lib/page-transition";
 
 export type Theme = "light" | "dark";
 
@@ -36,22 +38,29 @@ const themePreference = createHtmlPreference<Theme>(
 
 const langPreference = createHtmlPreference<Lang>(
   "lang",
-  () => (document.documentElement.lang === "en" ? "en" : "id"),
+  () => (document.documentElement.lang === "id" ? "id" : "en"),
   (value) => {
     document.documentElement.lang = value;
   },
 );
 
 export function useTheme() {
-  const theme = useSyncExternalStore<Theme>(themePreference.subscribe, themePreference.get, () => "dark");
-  return { theme, toggleTheme: () => themePreference.set(theme === "dark" ? "light" : "dark") };
+  const theme = useSyncExternalStore<Theme>(themePreference.subscribe, themePreference.get, () => "light");
+  /** Tema baru menyebar dari tombol yang ditekan. */
+  const toggleTheme = (event?: { currentTarget: Element }) => {
+    setTransitionOrigin(event?.currentTarget ?? null);
+    transitionPage("theme", () => flushSync(() => themePreference.set(theme === "dark" ? "light" : "dark")));
+  };
+  return { theme, toggleTheme };
 }
 
 export function useLang() {
-  const lang = useSyncExternalStore<Lang>(langPreference.subscribe, langPreference.get, () => "id");
+  const lang = useSyncExternalStore<Lang>(langPreference.subscribe, langPreference.get, () => "en");
   return {
     lang,
     t: (text: Text) => text[lang],
-    toggleLang: () => langPreference.set(lang === "id" ? "en" : "id"),
+    toggleLang: () => {
+      transitionPage("text", () => flushSync(() => langPreference.set(lang === "id" ? "en" : "id")));
+    },
   };
 }

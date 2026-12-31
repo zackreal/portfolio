@@ -1,21 +1,23 @@
 "use client";
 
+import SectionTitle from "@/components/section-title";
 import { useRef } from "react";
-import ImageZoom from "@/components/image-zoom";
+import ImageZoom, { type ZoomHandle } from "@/components/image-zoom";
 import ProjectSymbol from "@/components/symbols";
+import { order, useReveal } from "@/hooks/use-reveal";
 import { certificates } from "@/lib/content";
 import { useLang } from "@/lib/preferences";
 import { ui } from "@/lib/ui-text";
 
-function Certificate({ certificate, image }: { certificate: (typeof certificates)[number]; image: string | null }) {
+function Certificate({ certificate, image, index }: { certificate: (typeof certificates)[number]; image: string | null; index: number }) {
   const { t } = useLang();
-  const zoom = useRef<HTMLDialogElement>(null);
+  const zoom = useRef<ZoomHandle>(null);
   const label = `${t(ui.certificate)} ${certificate.title}`;
   return (
-    <li>
+    <li className="reveal-unroll" style={order(index % 2)}>
       {image ? (
         <>
-          <button type="button" onClick={() => zoom.current?.showModal()} aria-label={`${t(ui.zoomImage)}: ${label}`} className="certificate">
+          <button type="button" onClick={(event) => zoom.current?.open(event.currentTarget.querySelector("img"))} aria-label={`${t(ui.zoomImage)}: ${label}`} className="certificate">
             {/* eslint-disable-next-line @next/next/no-img-element -- situs statis, tanpa pengolah gambar */}
             <img src={image} alt={label} width={1414} height={1000} loading="lazy" />
           </button>
@@ -35,11 +37,12 @@ function Certificate({ certificate, image }: { certificate: (typeof certificates
 
 export default function Certificates({ images }: { images: (string | null)[] }) {
   const { t } = useLang();
+  const list = useReveal<HTMLUListElement>();
   return (
     <section id="certificates" aria-labelledby="certificates-title" className="wrap pt-28">
-      <h2 id="certificates-title" className="section-title">{t(ui.certificateTitle)}</h2>
-      <ul className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2">
-        {certificates.map((certificate, index) => <Certificate key={certificate.id} certificate={certificate} image={images[index]} />)}
+      <SectionTitle id="certificates-title" text={t(ui.certificateTitle)} />
+      <ul ref={list} className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2">
+        {certificates.map((certificate, index) => <Certificate key={certificate.id} certificate={certificate} image={images[index]} index={index} />)}
       </ul>
     </section>
   );
