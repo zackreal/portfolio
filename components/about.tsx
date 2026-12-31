@@ -63,7 +63,7 @@ export default function About({ photo }: { photo: string | null }) {
       <ul ref={strengthList} className="strengths">
         {strengths.map((strength, index) => (
           <li key={strength.href} className="reveal-wipe" style={order(index)}>
-            <span className={`symbol-tile world world-${strength.symbol === "flow" ? "yieldpulse" : strength.symbol}`}><ProjectSymbol name={strength.symbol} /></span>
+            <span className="symbol-tile world world-sky"><ProjectSymbol name={strength.symbol} /></span>
             <h3 className="mt-4 text-xl font-bold leading-7">{t(strength.title)}</h3>
             <p className="mt-1">{t(strength.text)}</p>
             <a href={strength.href} className="plain-link font-semibold">{t(strength.link)}</a>

@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import GreetingScreen from "@/components/GreetingScreen";
 import About from "@/components/about";
+import Band from "@/components/band";
 import Certificates from "@/components/certificates";
 import Contact from "@/components/contact";
 import DeskGame from "@/components/desk-game";
@@ -42,13 +43,15 @@ export default function Portfolio({ photo, certificateImages }: PortfolioProps) 
       <Navbar onToast={showToast} />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero isOpen={!isGreeting} />
-        <About photo={photo} />
-        <Projects />
-        <DeskGame />
-        <Experience />
-        <Toolbox />
-        <Certificates images={certificateImages} />
-        <Contact onToast={showToast} />
+        <Band tone="tint" after="plain"><About photo={photo} /></Band>
+        <Band tone="plain" after="tint" isFlipped>
+          <Projects />
+          <DeskGame />
+        </Band>
+        <Band tone="tint" after="plain"><Experience /></Band>
+        <Band tone="plain" after="tint" isFlipped><Toolbox /></Band>
+        <Band tone="tint" after="plain"><Certificates images={certificateImages} /></Band>
+        <Band tone="plain" after="tint" isFlipped><Contact onToast={showToast} /></Band>
       </main>
       <Footer />
       <FloatingAudioPlayer />

@@ -24,7 +24,7 @@ function LogoTile({ tool, index, isMatch, onHover, onPick }: { tool: string; ind
         {logo ? (
           <svg aria-hidden="true" viewBox="0 0 24 24" fill={logo.color} className="size-9"><path d={logo.path} /></svg>
         ) : (
-          <ProjectSymbol name="flow" className="size-9 text-[#4338ca]" />
+          <ProjectSymbol name="flow" className="size-9 text-[var(--tone-4)]" />
         )}
         <span>{tool}</span>
       </button>
@@ -44,7 +44,7 @@ function StackRow({ row, active, onHover, onPick }: { row: Row; active: string |
   return (
     <div ref={list} className="stack-row" data-dim={active !== null && !row.stack.includes(active)}>
       <h3 className="flex items-center gap-4 text-2xl font-extrabold leading-7 sm:text-3xl sm:leading-9">
-        {row.symbol && <span className={`symbol-tile world world-${row.id}`}><ProjectSymbol name={row.symbol} /></span>}
+        {row.symbol && <span className="symbol-tile world world-sky"><ProjectSymbol name={row.symbol} /></span>}
         {row.name}
       </h3>
       <ul className="flex flex-wrap gap-2.5">
@@ -60,7 +60,7 @@ export default function Toolbox() {
   const [picked, setPicked] = useState<string | null>(null);
   const active = hovered ?? picked;
   const rows: Row[] = [
-    ...projects.map((project) => ({ id: project.id, name: project.name, symbol: project.id, stack: project.stack })),
+    ...projects.map((project) => ({ id: project.id, name: project.name, symbol: project.symbol, stack: project.stack })),
     { id: "site", name: t(ui.thisSite), symbol: null, stack: thisSiteStack },
     { id: "other", name: t(ui.otherTools), symbol: null, stack: otherTools },
   ];
@@ -68,12 +68,12 @@ export default function Toolbox() {
   const status = active === null ? t(ui.toolsHint) : `${active}: ${places.length > 0 ? places.join(", ") : t(ui.toolsElsewhere)}`;
 
   return (
-    <section id="tools" aria-labelledby="tools-title" className="wide pt-28">
-      <div className="px-2 sm:px-6">
+    <section id="tools" aria-labelledby="tools-title" className="wide">
+      <div className="wide-head">
         <SectionTitle id="tools-title" text={t(ui.toolsTitle)} />
         <p className="mt-3">{t(ui.toolsLead)}</p>
-      </div>
       <p role="status" className="tools-status">{status}</p>
+      </div>
       <div className="grid gap-3">
         {rows.map((row) => (
           <StackRow key={row.id} row={row} active={active} onHover={setHovered} onPick={(tool) => setPicked(tool === picked ? null : tool)} />

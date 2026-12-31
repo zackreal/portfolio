@@ -6,15 +6,15 @@ import { experiences, testimonials } from "@/lib/content";
 import { useLang } from "@/lib/preferences";
 import { ui } from "@/lib/ui-text";
 
-const badgeStyles = ["badge-indigo", "badge-yellow"];
-const bubbleStyles = ["world-bumi", "world-cleankilo", "world-jurusanku"];
+const badgeStyles = ["badge-solid", "badge-soft"];
+const bubbleStyles = ["world-sky", "world-light", "world-sky"];
 
 export default function Experience() {
   const { t } = useLang();
   const badges = useReveal<HTMLOListElement>();
   const quotes = useReveal<HTMLDivElement>();
   return (
-    <section id="experience" aria-labelledby="experience-title" className="wrap pt-28">
+    <section id="experience" aria-labelledby="experience-title" className="wrap">
       <SectionTitle id="experience-title" text={t(ui.experienceTitle)} />
       <ol ref={badges} className="mt-14 grid gap-x-10 gap-y-14 lg:grid-cols-2">
         {experiences.map((experience, index) => (

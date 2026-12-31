@@ -129,7 +129,7 @@ export default function PricingDemo() {
         </div>
 
         <div className="pricing-top">
-          <form onSubmit={(event) => event.preventDefault()} className="panel world world-yieldpulse grid content-start gap-5">
+          <form onSubmit={(event) => event.preventDefault()} className="panel world world-sky grid content-start gap-5">
             <Slider label={t(pricing.stock)} value={stock} text={`${stock} ${t(stock === 1 ? pricing.bottle : pricing.bottles)}`} min={1} max={MAX_STOCK} onChange={change(setStock)} />
             <Slider label={t(pricing.daysLeft)} value={days} text={`${days} ${t(days === 1 ? pricing.dayUnit : pricing.daysUnit)}`} min={1} max={MAX_DAYS} onChange={change(setDays)} />
             <Slider label={t(pricing.cost)} value={cost} text={money(cost)} min={10_000} max={18_000} step={2_000} onChange={change(setCost)} />
@@ -179,7 +179,7 @@ export default function PricingDemo() {
         </section>
 
         <div className="pricing-why">
-          <section aria-labelledby="why-title" className="panel world world-cleankilo">
+          <section aria-labelledby="why-title" className="panel world world-light">
             <h2 id="why-title" className="text-3xl font-extrabold leading-9">{t(pricing.whyTitle)} {money(price)}?</h2>
             <p className="mt-3">{t(pricing.whyLead)}</p>
             <ul className="mt-6 grid gap-1">

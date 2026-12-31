@@ -1,9 +1,15 @@
+import type { SymbolName } from "@/components/symbols";
+
 export type Lang = "id" | "en";
 export type Text = Record<Lang, string>;
 
 export interface Project {
-  id: "bumi" | "cleankilo" | "yieldpulse" | "jurusanku" | "sales";
+  /** Dipakai untuk tautan (#id) dan nama berkas gambarnya. */
+  id: string;
   name: string;
+  symbol: SymbolName;
+  /** Jenis proyek dalam dua atau tiga kata. */
+  kind: Text;
   tagline: Text;
   context: Text;
   story: Text;
@@ -21,6 +27,8 @@ export const projects: Project[] = [
   {
     id: "bumi",
     name: "Bumi Charcoal",
+    symbol: "bumi",
+    kind: { id: "Pelacakan ekspor", en: "Export tracking" },
     tagline: { id: "Melacak order ekspor dari pabrik sampai pelabuhan tujuan", en: "Tracking export orders from factory to destination port" },
     context: { id: "Proyek capstone Sistem Informasi, UPN \"Veteran\" Jakarta, 2026", en: "Information Systems capstone project, UPN \"Veteran\" Jakarta, 2026" },
     story: {
@@ -44,6 +52,8 @@ export const projects: Project[] = [
   {
     id: "cleankilo",
     name: "CleanKilo",
+    symbol: "cleankilo",
+    kind: { id: "CRM laundry", en: "Laundry CRM" },
     tagline: { id: "Mengingat pelanggan laundry, bukan cuma cuciannya", en: "Remembering laundry customers, not just their laundry" },
     context: { id: "Proyek UAS, 2026", en: "Final exam project, 2026" },
     story: {
@@ -68,6 +78,8 @@ export const projects: Project[] = [
   {
     id: "yieldpulse",
     name: "YieldPulse",
+    symbol: "yieldpulse",
+    kind: { id: "Harga dinamis", en: "Dynamic pricing" },
     tagline: { id: "Menghitung diskon sebelum barang keburu basi", en: "Working out the discount before stock goes bad" },
     context: { id: "Sistem harga dinamis untuk toko, 2026", en: "Dynamic pricing system for shops, 2026" },
     story: {
@@ -90,6 +102,8 @@ export const projects: Project[] = [
   {
     id: "jurusanku",
     name: "JurusanKu",
+    symbol: "jurusanku",
+    kind: { id: "Pemilihan jurusan", en: "Choosing a major" },
     tagline: { id: "Memilih jurusan kuliah dengan hitungan, bukan tebakan", en: "Choosing a major with numbers instead of guesses" },
     context: { id: "Sistem pendukung keputusan, 2026", en: "Decision support system, 2026" },
     story: {
@@ -112,6 +126,8 @@ export const projects: Project[] = [
   {
     id: "sales",
     name: "Sales Dashboard",
+    symbol: "sales",
+    kind: { id: "Dashboard penjualan", en: "Sales dashboard" },
     tagline: { id: "Membaca penjualan setahun dalam satu layar", en: "A year of sales on one screen" },
     context: { id: "Dashboard data penjualan, 2026", en: "Sales data dashboard, 2026" },
     story: {

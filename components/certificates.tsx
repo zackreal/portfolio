@@ -39,7 +39,7 @@ export default function Certificates({ images }: { images: (string | null)[] }) 
   const { t } = useLang();
   const list = useReveal<HTMLUListElement>();
   return (
-    <section id="certificates" aria-labelledby="certificates-title" className="wrap pt-28">
+    <section id="certificates" aria-labelledby="certificates-title" className="wrap">
       <SectionTitle id="certificates-title" text={t(ui.certificateTitle)} />
       <ul ref={list} className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2">
         {certificates.map((certificate, index) => <Certificate key={certificate.id} certificate={certificate} image={images[index]} index={index} />)}

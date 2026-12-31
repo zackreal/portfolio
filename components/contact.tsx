@@ -50,8 +50,8 @@ export default function Contact({ onToast }: { onToast: (message: string) => voi
   }
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="wide py-28">
-      <div className="panel panel-indigo grid items-center gap-x-14 gap-y-12 lg:grid-cols-[2fr_3fr]">
+    <section id="contact" aria-labelledby="contact-title" className="wide">
+      <div className="panel panel-solid grid items-center gap-x-14 gap-y-12 lg:grid-cols-[2fr_3fr]">
         <div>
           <SectionTitle id="contact-title" text={t(ui.contactTitle)} />
           <p className="mt-4">{t(ui.contactText)}</p>
@@ -87,8 +87,8 @@ export default function Contact({ onToast }: { onToast: (message: string) => voi
         {isFlying && (
           <svg aria-hidden="true" viewBox="0 0 120 100" className="paper-plane">
             <path d="M4 46 116 4 78 92 52 62z" fill="#ffffff" />
-            <path d="M116 4 52 62l-4 32 14-22z" fill="#a9b0fb" />
-            <path d="M116 4 4 46l48 16z" fill="#e2e4ff" />
+            <path d="M116 4 52 62l-4 32 14-22z" fill="var(--tone-2)" />
+            <path d="M116 4 4 46l48 16z" fill="var(--tone-0)" />
           </svg>
         )}
         <form onSubmit={openDraft} inert={isFlying} data-flying={isFlying} className="paper-form world">

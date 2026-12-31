@@ -1,4 +1,4 @@
-import { drawPaper, PAPER_COLORS, PAPER_HEIGHT, PAPER_WIDTH, pageFont, type PaperKind } from "@/lib/paper-art";
+import { drawPaper, PAPER_HEIGHT, PAPER_WIDTH, pageFont, readPalette, type PaperKind } from "@/lib/paper-art";
 
 export const TRAYS: { kind: PaperKind; project: string }[] = [
   { kind: "order", project: "Bumi Charcoal" },
@@ -40,14 +40,24 @@ export class DeskGame {
   private isPlaying = false;
   private lastTime = 0;
   private font = pageFont();
+  private palette = readPalette();
   private state: GameState = { score: 0, combo: 0, mistakes: 0, secondsLeft: GAME_SECONDS, isOver: false };
 
   constructor(private canvas: HTMLCanvasElement, private callbacks: GameCallbacks) {
     this.context = canvas.getContext("2d")!;
-    this.art = Object.fromEntries(
-      TRAYS.map(({ kind }) => [kind, drawPaper(kind, this.font)]),
-    ) as Record<PaperKind, HTMLCanvasElement>;
+    this.art = this.drawArt();
     this.resize();
+  }
+
+  /** Memuat ulang warna setelah tema berganti. */
+  setTheme() {
+    this.palette = readPalette();
+    this.art = this.drawArt();
+    this.resize();
+  }
+
+  private drawArt() {
+    return Object.fromEntries(TRAYS.map(({ kind }) => [kind, drawPaper(kind, this.font, this.palette)])) as Record<PaperKind, HTMLCanvasElement>;
   }
 
   resize() {
@@ -174,7 +184,7 @@ export class DeskGame {
       });
       if (this.items[0] && this.items[0].y > this.trayY - this.paperWidth * 0.75) {
         const dropped = this.items.shift()!;
-        this.burst(dropped.x, dropped.y, PAPER_COLORS[dropped.kind], 10);
+        this.burst(dropped.x, dropped.y, this.palette.paper[dropped.kind], 10);
         this.makeMistake();
         this.callbacks.onChange({ ...this.state });
       }
@@ -185,7 +195,7 @@ export class DeskGame {
       if (item.time < 1) return true;
       this.bounce[item.tray] = 1;
       if (item.isRight) this.piles[item.tray]++;
-      this.burst(this.trayX(item.tray), this.trayY, item.isRight ? PAPER_COLORS[item.kind] : "#ff5533", item.isRight ? 16 : 8);
+      this.burst(this.trayX(item.tray), this.trayY, item.isRight ? this.palette.paper[item.kind] : "#ff5533", item.isRight ? 16 : 8);
       return false;
     });
     this.scraps = this.scraps.filter((scrap) => {
@@ -252,30 +262,30 @@ export class DeskGame {
   /** Ruang kantor malam hari: jendela kota, lampu gantung, dan meja. */
   private drawRoom() {
     const { context, width, height } = this;
-    context.fillStyle = "#1c1750";
+    context.fillStyle = this.palette.wall;
     context.fillRect(-20, 0, width + 40, height);
 
     const windowWidth = Math.min(300, width * 0.3);
     [0.03, 0.97].forEach((side, windowIndex) => {
       const x = windowIndex === 0 ? width * side : width * side - windowWidth;
       const windowHeight = height * 0.46;
-      context.fillStyle = "#0d0a2e";
+      context.fillStyle = this.palette.window;
       context.fillRect(x, 34, windowWidth, windowHeight);
-      context.fillStyle = "#2c2570";
+      context.fillStyle = this.palette.building;
       for (let i = 0; i < 6; i++) {
         const buildingHeight = windowHeight * (0.3 + ((i * 37 + windowIndex * 19) % 50) / 100);
         const buildingWidth = windowWidth / 6;
         const buildingX = x + i * buildingWidth;
         context.fillRect(buildingX + 2, 34 + windowHeight - buildingHeight, buildingWidth - 4, buildingHeight);
-        context.fillStyle = "#ffd873";
+        context.fillStyle = this.palette.glow;
         for (let row = 0; row < 9; row++) {
           if ((row * 5 + i * 3 + windowIndex) % 4 !== 0) continue;
           const lightY = 44 + windowHeight - buildingHeight + row * 18;
           if (lightY < 28 + windowHeight) context.fillRect(buildingX + buildingWidth * 0.3 + ((row * 7) % 3) * 6, lightY, 5, 7);
         }
-        context.fillStyle = "#2c2570";
+        context.fillStyle = this.palette.building;
       }
-      context.strokeStyle = "#4a41a8";
+      context.strokeStyle = this.palette.frame;
       context.lineWidth = 8;
       context.strokeRect(x, 34, windowWidth, windowHeight);
       context.beginPath();
@@ -284,14 +294,17 @@ export class DeskGame {
       context.stroke();
     });
 
-    context.fillStyle = "rgb(255 216 115 / 0.13)";
+    context.save();
+    context.globalAlpha = 0.13;
+    context.fillStyle = this.palette.glow;
     context.beginPath();
     context.moveTo(width / 2 - 44, 52);
     context.lineTo(width / 2 + 44, 52);
     context.lineTo(width * 0.86, height);
     context.lineTo(width * 0.14, height);
     context.fill();
-    context.fillStyle = "#ffd873";
+    context.restore();
+    context.fillStyle = this.palette.glow;
     context.beginPath();
     context.moveTo(width / 2 - 24, 14);
     context.lineTo(width / 2 + 24, 14);
@@ -301,9 +314,9 @@ export class DeskGame {
     context.fillRect(width / 2 - 2, 0, 4, 16);
 
     const deskY = this.trayY + 40;
-    context.fillStyle = "#352c86";
+    context.fillStyle = this.palette.building;
     context.fillRect(-20, deskY, width + 40, height - deskY);
-    context.fillStyle = "#4a41a8";
+    context.fillStyle = this.palette.frame;
     context.fillRect(-20, deskY, width + 40, 12);
   }
 
@@ -315,11 +328,11 @@ export class DeskGame {
     for (let i = 0; i < Math.min(this.piles[index], 9); i++) {
       this.drawPaperAt(kind, x + Math.sin(i * 9) * 7, y + 12 - i * 6, Math.sin(i * 5) * 0.12 + 1.57, 0.75);
     }
-    context.fillStyle = PAPER_COLORS[kind];
+    context.fillStyle = this.palette.paper[kind];
     context.beginPath();
     context.roundRect(x - trayWidth / 2, y + 16, trayWidth, 62, 12);
     context.fill();
-    context.fillStyle = "#17133f";
+    context.fillStyle = this.palette.ink;
     context.textAlign = "center";
     context.font = `800 ${Math.max(12, trayWidth * 0.112)}px ${this.font}`;
     context.fillText(project, x, y + 54);

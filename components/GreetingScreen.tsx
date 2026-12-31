@@ -36,7 +36,7 @@ export default function GreetingScreen({ onComplete }: GreetingScreenProps) {
         y: "-100%", 
         transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } 
       }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900 text-white select-none"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--night)] text-white select-none"
     >
       <div className="flex items-center gap-3">
         <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />

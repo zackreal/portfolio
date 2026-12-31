@@ -20,10 +20,10 @@ function ProjectPanel({ project, isFlipped }: { project: Project; isFlipped: boo
   }
 
   return (
-    <article aria-labelledby={`${project.id}-title`} onFocus={reveal} className={`stack-card world world-${project.id}`} data-flipped={isFlipped}>
+    <article aria-labelledby={`${project.id}-title`} onFocus={reveal} className={`stack-card world ${isFlipped ? "world-light" : "world-sky"}`} data-flipped={isFlipped}>
       <header className="project-head">
         <h3 id={`${project.id}-title`} className="project-title">
-          <span className="symbol-tile symbol-tile-large"><ProjectSymbol name={project.id} className="size-9" /></span>
+          <span className="symbol-tile symbol-tile-large"><ProjectSymbol name={project.symbol} className="size-9" /></span>
           {project.name}
         </h3>
         <p className="mt-5 text-2xl font-bold leading-8 text-balance">{t(project.tagline)}</p>
@@ -48,8 +48,8 @@ export default function Projects() {
   const { t } = useLang();
   const stack = useCardStack<HTMLDivElement>();
   return (
-    <section id="projects" aria-labelledby="projects-title" className="wide pt-16">
-      <div className="px-2 sm:px-6">
+    <section id="projects" aria-labelledby="projects-title" className="wide">
+      <div className="wide-head">
         <SectionTitle id="projects-title" text={t(ui.projectsTitle)} />
         <p className="mt-3 max-w-[42em]">{t(ui.projectsLead)}</p>
       </div>

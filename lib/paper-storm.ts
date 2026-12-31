@@ -2,7 +2,7 @@ import {
   AmbientLight, CanvasTexture, Color, DirectionalLight, DoubleSide, Fog, InstancedMesh, MeshStandardMaterial,
   Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from "three";
-import { drawPaper, pageFont, type PaperKind } from "@/lib/paper-art";
+import { drawPaper, pageFont, readPalette, type PaperKind } from "@/lib/paper-art";
 
 const KINDS: PaperKind[] = ["order", "laundry", "price", "report"];
 const CAMERA_DISTANCE = 9;
@@ -61,6 +61,10 @@ export class PaperStorm {
   private scene = new Scene();
   private camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 40);
   private sheets: Sheet[] = [];
+  private keyLight = new DirectionalLight("#ffffff");
+  private warmLight = new PointLight("#ffffff", 0, 16);
+  private coolLight = new PointLight("#ffffff", 0, 18);
+  private ambientLight = new AmbientLight("#ffffff");
   private meshes: InstancedMesh[] = [];
   private pointer = new Vector3(0, 0, -100);
   private previousPointer = new Vector3(0, 0, -100);
@@ -81,22 +85,15 @@ export class PaperStorm {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, isSmall ? 1.5 : 1.75));
     this.camera.position.z = CAMERA_DISTANCE;
 
-    const key = new DirectionalLight("#ffffff", 1.9);
-    key.position.set(2, 5, 6);
-    const warm = new PointLight("#ffd9a0", 30, 16);
-    warm.position.set(-6, -2, 3);
-    const cool = new PointLight("#8f9aff", 30, 18);
-    cool.position.set(6, 1, 2);
-    this.scene.add(new AmbientLight("#ffffff", 1.1), key, warm, cool);
+    this.keyLight.position.set(2, 5, 6);
+    this.warmLight.position.set(-6, -2, 3);
+    this.coolLight.position.set(6, 1, 2);
+    this.scene.add(this.ambientLight, this.keyLight, this.warmLight, this.coolLight);
 
-    const font = pageFont();
     const geometry = createPaperGeometry();
     const perGroup = isSmall ? 26 : 52;
-    KINDS.forEach((kind) => {
-      const texture = new CanvasTexture(drawPaper(kind, font));
-      texture.colorSpace = SRGBColorSpace;
-      texture.anisotropy = 4;
-      const mesh = new InstancedMesh(geometry, new MeshStandardMaterial({ map: texture, side: DoubleSide, roughness: 0.85 }), perGroup);
+    KINDS.forEach(() => {
+      const mesh = new InstancedMesh(geometry, new MeshStandardMaterial({ side: DoubleSide, roughness: 0.85, emissive: "#ffffff" }), perGroup);
       mesh.frustumCulled = false;
       this.meshes.push(mesh);
       this.scene.add(mesh);
@@ -123,10 +120,30 @@ export class PaperStorm {
     this.resize();
   }
 
+  /** Menggambar ulang kertas dan mengatur cahaya sesuai tema yang sedang dipakai. */
   setTheme() {
-    const style = getComputedStyle(document.documentElement);
-    const background = style.getPropertyValue("--bg").trim();
-    this.scene.fog = new Fog(new Color(background), CAMERA_DISTANCE - 1, CAMERA_DISTANCE + 9);
+    const root = document.documentElement;
+    const isDark = root.dataset.theme === "dark";
+    const palette = readPalette();
+    this.scene.fog = new Fog(new Color(getComputedStyle(root).getPropertyValue("--bg").trim()), CAMERA_DISTANCE - 1, CAMERA_DISTANCE + 9);
+    this.warmLight.color.set(palette.glow);
+    this.coolLight.color.set(palette.cool);
+    this.ambientLight.intensity = isDark ? 1.9 : 1;
+    this.keyLight.intensity = isDark ? 1.7 : 0.85;
+    this.warmLight.intensity = isDark ? 12 : 5;
+    this.coolLight.intensity = isDark ? 9 : 4;
+    this.meshes.forEach((mesh, index) => {
+      const material = mesh.material as MeshStandardMaterial;
+      material.map?.dispose();
+      const texture = new CanvasTexture(drawPaper(KINDS[index], pageFont(), palette));
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = 4;
+      material.map = texture;
+      // Di mode terang kertas ikut memancarkan warnanya, supaya sisi yang membelakangi cahaya tidak kusam.
+      material.emissiveMap = texture;
+      material.emissiveIntensity = isDark ? 0 : 0.4;
+      material.needsUpdate = true;
+    });
     this.renderOnce();
   }
 
@@ -221,11 +238,12 @@ export class PaperStorm {
     if (this.isRunning) this.frame = requestAnimationFrame(this.tick);
   };
 
-  private pilePosition(group: number, layer: number, count: number, out: Vector3) {
-    const isNarrow = this.view.width < 6;
-    const lift = (layer / count) * 0.75;
-    if (isNarrow) out.set((group % 2 === 0 ? -1 : 1) * this.view.width * 0.235, (group < 2 ? 1.22 : -1.18) + lift * 0.25, lift);
-    else out.set((group - 1.5) * this.view.width * 0.222, 0.1 + lift * 0.3, lift);
+  /** Semua kertas jatuh jadi satu gundukan di bawah layar, berapa pun jumlah proyeknya. */
+  private pilePosition(index: number, count: number, out: Vector3) {
+    const distance = Math.sqrt((index + 0.5) / count);
+    const angle = index * 2.4;
+    const reach = Math.min(this.view.width * 0.42, 4.6);
+    out.set(Math.cos(angle) * distance * reach, -this.view.height / 2 + 0.05 + (1 - distance) * 0.75, Math.sin(angle) * distance * 1.6);
   }
 
   private update(seconds: number) {
@@ -265,17 +283,18 @@ export class PaperStorm {
       helper.position.addScaledVector(sheet.offset, 1 - settled);
 
       const count = this.meshes[sheet.group].count;
-      this.pilePosition(sheet.group, sheet.layer, count, pile);
+      this.pilePosition(sheet.layer * KINDS.length + sheet.group, count * KINDS.length, pile);
       helper.position.lerp(pile, settled);
       const loose = 1 - settled;
-      const restTurn = Math.sin(sheet.wobble * 7) * 0.09;
+      // Di gundukan, kertas rebah dengan arah acak.
+      const restTurn = Math.sin(sheet.wobble * 7) * 1.5;
       helper.rotation.set(
-        (this.time * sheet.spin.x + sheet.wobble) * loose - 0.28 * settled,
-        (this.time * sheet.spin.y + sheet.wobble * 2) * loose,
+        (this.time * sheet.spin.x + sheet.wobble) * loose - 1.05 * settled,
+        (this.time * sheet.spin.y + sheet.wobble * 2) * loose + Math.sin(sheet.wobble * 3) * 0.25 * settled,
         (this.time * sheet.spin.z) * loose + restTurn * settled,
       );
-      const size = isNarrow ? 0.78 + 0.32 * settled : 1 + 0.62 * settled;
-      helper.scale.set(size, size, 1 - 0.92 * settled);
+      const size = isNarrow ? 0.78 : 1;
+      helper.scale.set(size, size, 1 - 0.5 * settled);
       helper.updateMatrix();
       this.meshes[sheet.group].setMatrixAt(sheet.layer, helper.matrix);
     });

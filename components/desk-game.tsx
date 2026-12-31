@@ -4,7 +4,7 @@ import SectionTitle from "@/components/section-title";
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { DeskGame as Engine, GAME_SECONDS, MAX_MISTAKES, TRAYS, type GameState } from "@/lib/desk-game";
-import { useLang } from "@/lib/preferences";
+import { useLang, useTheme } from "@/lib/preferences";
 import { GameSound } from "@/lib/sound";
 import { game } from "@/lib/ui-text";
 
@@ -30,6 +30,7 @@ function saveBest(score: number) {
 
 export default function DeskGame() {
   const { t } = useLang();
+  const { theme } = useTheme();
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
   const sound = useRef<GameSound | null>(null);
@@ -77,6 +78,8 @@ export default function DeskGame() {
     };
   }, []);
 
+  useEffect(() => engine.current?.setTheme(), [theme]);
+
   useEffect(() => {
     if (status !== "playing") return;
     const press = (event: KeyboardEvent) => {
@@ -103,7 +106,7 @@ export default function DeskGame() {
 
   return (
     <section id="game" aria-labelledby="game-title" className="wide pt-24">
-      <div className="px-2 sm:px-6">
+      <div className="wide-head">
         <SectionTitle id="game-title" text={t(game.title)} />
         <p className="mt-3 max-w-[42em]">{t(game.lead)}</p>
       </div>

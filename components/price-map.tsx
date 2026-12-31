@@ -11,7 +11,7 @@ const dayRows = [7, 6, 5, 4, 3, 2, 1];
 export default function PriceMap({ plan, stock, days, onPick }: { plan: PricePlan; stock: number; days: number; onPick: (days: number, stock: number) => void }) {
   const { lang, t } = useLang();
   return (
-    <section aria-labelledby="map-title" className="panel world world-bumi">
+    <section aria-labelledby="map-title" className="panel world world-sky">
       <h2 id="map-title" className="text-3xl font-extrabold leading-9">{t(pricing.mapTitle)}</h2>
       <p className="mt-3">{t(pricing.mapLead)}</p>
       <table className="price-map">
