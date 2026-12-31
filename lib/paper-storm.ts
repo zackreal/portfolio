@@ -1,0 +1,287 @@
+import {
+  AmbientLight, CanvasTexture, Color, DirectionalLight, DoubleSide, Fog, InstancedMesh, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+} from "three";
+import { drawPaper, pageFont, type PaperKind } from "@/lib/paper-art";
+
+const KINDS: PaperKind[] = ["order", "laundry", "price", "report"];
+const CAMERA_DISTANCE = 9;
+const FIELD_OF_VIEW = 45;
+const PAPER_SIZE = { width: 0.92, height: 1.18 };
+
+interface Sheet {
+  group: number;
+  /** Urutan di dalam tumpukan. */
+  layer: number;
+  radius: number;
+  start: number;
+  height: number;
+  speed: number;
+  wobble: number;
+  spin: Vector3;
+  delay: number;
+  offset: Vector3;
+  velocity: Vector3;
+}
+
+const smooth = (value: number) => {
+  const x = Math.max(0, Math.min(1, value));
+  return x * x * (3 - 2 * x);
+};
+
+/** Bilangan acak yang selalu sama urutannya, supaya komposisi awalnya terjaga. */
+function createRandom(seed: number) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+
+/** Kertas sedikit melengkung, jadi cahayanya tidak rata seperti kartu. */
+function createPaperGeometry() {
+  const geometry = new PlaneGeometry(PAPER_SIZE.width, PAPER_SIZE.height, 6, 8);
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    position.setZ(i, Math.cos(x * 2.6 + y * 1.1) * 0.13 + y * y * 0.12);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function createNameTexture(color: string, accent: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 900;
+  const context = canvas.getContext("2d")!;
+  context.textAlign = "center";
+  context.fillStyle = color;
+  context.font = `800 350px ${pageFont()}`;
+  context.letterSpacing = "-16px";
+  context.fillText("Zacky Farel", 1016, 390);
+  context.fillStyle = accent;
+  context.font = 'italic 700 400px "Times New Roman", serif';
+  context.letterSpacing = "-8px";
+  context.fillText("Muhammad", 1016, 740);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+/**
+ * Badai kertas yang berputar mengelilingi nama, lalu tersusun menjadi empat tumpukan
+ * mengikuti `progress` (0 berarti badai, 1 berarti rapi).
+ */
+export class PaperStorm {
+  private renderer: WebGLRenderer;
+  private scene = new Scene();
+  private camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 40);
+  private sheets: Sheet[] = [];
+  private meshes: InstancedMesh[] = [];
+  private name: Mesh<PlaneGeometry, MeshBasicMaterial>;
+  private pointer = new Vector3(0, 0, -100);
+  private previousPointer = new Vector3(0, 0, -100);
+  private view = { width: 1, height: 1 };
+  private progress = 0;
+  private frame = 0;
+  private lastTime = 0;
+  private time = 0;
+  private isRunning = false;
+  private helper = new Object3D();
+  private gust = 0;
+  targetProgress = 0;
+
+  constructor(private canvas: HTMLCanvasElement, private isStill: boolean, isSmall: boolean) {
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, isSmall ? 1.5 : 1.75));
+    this.camera.position.z = CAMERA_DISTANCE;
+
+    const key = new DirectionalLight("#ffffff", 1.9);
+    key.position.set(2, 5, 6);
+    const warm = new PointLight("#ffd9a0", 30, 16);
+    warm.position.set(-6, -2, 3);
+    const cool = new PointLight("#8f9aff", 30, 18);
+    cool.position.set(6, 1, 2);
+    this.scene.add(new AmbientLight("#ffffff", 1.1), key, warm, cool);
+
+    const font = pageFont();
+    const geometry = createPaperGeometry();
+    const perGroup = isSmall ? 26 : 52;
+    KINDS.forEach((kind) => {
+      const texture = new CanvasTexture(drawPaper(kind, font));
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = 4;
+      const mesh = new InstancedMesh(geometry, new MeshStandardMaterial({ map: texture, side: DoubleSide, roughness: 0.85 }), perGroup);
+      mesh.frustumCulled = false;
+      this.meshes.push(mesh);
+      this.scene.add(mesh);
+    });
+
+    const random = createRandom(11);
+    for (let i = 0; i < perGroup * KINDS.length; i++) {
+      this.sheets.push({
+        group: i % KINDS.length,
+        layer: Math.floor(i / KINDS.length),
+        radius: 2.4 + random() * 6.4,
+        start: random() * Math.PI * 2,
+        height: (random() * 2 - 1) * 4.6,
+        speed: 0.1 + random() * 0.16,
+        wobble: random() * Math.PI * 2,
+        spin: new Vector3(0.3 + random() * 0.9, 0.2 + random() * 0.7, 0.1 + random() * 0.5),
+        delay: random(),
+        offset: new Vector3(),
+        velocity: new Vector3(),
+      });
+    }
+
+    this.name = new Mesh(new PlaneGeometry(1, 900 / 2048), new MeshBasicMaterial({ transparent: true, depthWrite: false }));
+    this.scene.add(this.name);
+    this.setTheme();
+    this.resize();
+  }
+
+  setTheme() {
+    const style = getComputedStyle(document.documentElement);
+    const background = style.getPropertyValue("--bg").trim();
+    this.scene.fog = new Fog(new Color(background), CAMERA_DISTANCE - 1, CAMERA_DISTANCE + 9);
+    this.name.material.map?.dispose();
+    this.name.material.map = createNameTexture(style.getPropertyValue("--ink").trim(), style.getPropertyValue("--signature").trim());
+    this.name.material.fog = false;
+    this.name.material.needsUpdate = true;
+    this.renderOnce();
+  }
+
+  resize() {
+    const { clientWidth, clientHeight } = this.canvas;
+    if (clientWidth === 0 || clientHeight === 0) return;
+    this.renderer.setSize(clientWidth, clientHeight, false);
+    this.camera.aspect = clientWidth / clientHeight;
+    this.camera.updateProjectionMatrix();
+    this.view.height = 2 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360) * CAMERA_DISTANCE;
+    this.view.width = this.view.height * this.camera.aspect;
+    this.renderOnce();
+  }
+
+  movePointer(x: number, y: number) {
+    const box = this.canvas.getBoundingClientRect();
+    this.pointer.set(((x - box.left) / box.width - 0.5) * this.view.width, -((y - box.top) / box.height - 0.5) * this.view.height, 0);
+  }
+
+  /** Embusan angin saat diklik. */
+  blow() {
+    this.gust = 1;
+  }
+
+  start() {
+    if (this.isRunning) return;
+    this.isRunning = true;
+    this.lastTime = performance.now();
+    this.frame = requestAnimationFrame(this.tick);
+  }
+
+  stop() {
+    this.isRunning = false;
+    cancelAnimationFrame(this.frame);
+  }
+
+  renderOnce() {
+    if (this.isStill) this.progress = this.targetProgress;
+    this.update(0);
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  dispose() {
+    this.stop();
+    this.meshes.forEach((mesh) => {
+      (mesh.material as MeshStandardMaterial).map?.dispose();
+      (mesh.material as MeshStandardMaterial).dispose();
+      mesh.dispose();
+    });
+    this.meshes[0].geometry.dispose();
+    this.name.material.map?.dispose();
+    this.name.material.dispose();
+    this.renderer.dispose();
+  }
+
+  private tick = (now: number) => {
+    const seconds = Math.min((now - this.lastTime) / 1000, 0.1);
+    this.lastTime = now;
+    this.progress += (this.targetProgress - this.progress) * (1 - Math.exp(-seconds * 6));
+    this.update(this.isStill ? 0 : seconds);
+    this.renderer.render(this.scene, this.camera);
+    if (this.isRunning) this.frame = requestAnimationFrame(this.tick);
+  };
+
+  private pilePosition(group: number, layer: number, count: number, out: Vector3) {
+    const isNarrow = this.view.width < 6;
+    const lift = (layer / count) * 0.75;
+    if (isNarrow) out.set((group % 2 === 0 ? -1 : 1) * this.view.width * 0.235, (group < 2 ? 1.22 : -1.18) + lift * 0.25, lift);
+    else out.set((group - 1.5) * this.view.width * 0.222, 0.1 + lift * 0.3, lift);
+  }
+
+  private update(seconds: number) {
+    this.time += seconds;
+    const wind = this.pointer.clone().sub(this.previousPointer);
+    if (this.previousPointer.z < -50) wind.set(0, 0, 0);
+    this.previousPointer.copy(this.pointer);
+    const isNarrow = this.view.width < 6;
+    const spread = isNarrow ? 0.62 : 1;
+    const pile = new Vector3();
+    const { helper } = this;
+
+    this.sheets.forEach((sheet) => {
+      const angle = sheet.start + this.time * sheet.speed;
+      const z = Math.sin(angle) * sheet.radius * 0.72 - 1.4;
+      // Kertas yang lewat di dekat kamera digeser ke atas atau bawah, supaya nama tetap terbaca.
+      const clearance = Math.max(0, z) * 0.62 * Math.sign(sheet.height || 1);
+      helper.position.set(
+        Math.cos(angle) * sheet.radius * spread,
+        sheet.height + clearance + Math.sin(this.time * 0.7 + sheet.wobble) * 0.35,
+        Math.min(z, 3.6),
+      );
+
+      const settled = smooth(this.progress * 1.55 - sheet.delay * 0.55);
+      if (seconds > 0) {
+        const dx = helper.position.x + sheet.offset.x - this.pointer.x;
+        const dy = helper.position.y + sheet.offset.y - this.pointer.y;
+        const reach = Math.exp(-(dx * dx + dy * dy) / 2.6) * (1 - settled);
+        sheet.velocity.addScaledVector(wind, reach * 7);
+        const push = (reach * 5 + this.gust * 9 * Math.exp(-(dx * dx + dy * dy) / 12)) * seconds;
+        const distance = Math.hypot(dx, dy) || 1;
+        sheet.velocity.x += (dx / distance) * push * 3;
+        sheet.velocity.y += (dy / distance) * push * 3;
+        sheet.velocity.addScaledVector(sheet.offset, -5 * seconds);
+        sheet.velocity.multiplyScalar(Math.exp(-2.4 * seconds));
+        sheet.offset.addScaledVector(sheet.velocity, seconds);
+      }
+      helper.position.addScaledVector(sheet.offset, 1 - settled);
+
+      const count = this.meshes[sheet.group].count;
+      this.pilePosition(sheet.group, sheet.layer, count, pile);
+      helper.position.lerp(pile, settled);
+      const loose = 1 - settled;
+      const restTurn = Math.sin(sheet.wobble * 7) * 0.09;
+      helper.rotation.set(
+        (this.time * sheet.spin.x + sheet.wobble) * loose - 0.28 * settled,
+        (this.time * sheet.spin.y + sheet.wobble * 2) * loose,
+        (this.time * sheet.spin.z) * loose + restTurn * settled,
+      );
+      const size = isNarrow ? 0.78 + 0.32 * settled : 1 + 0.62 * settled;
+      helper.scale.set(size, size, 1 - 0.92 * settled);
+      helper.updateMatrix();
+      this.meshes[sheet.group].setMatrixAt(sheet.layer, helper.matrix);
+    });
+    this.meshes.forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
+    this.gust = Math.max(0, this.gust - seconds * 2.5);
+
+    const leave = smooth(this.progress * 1.8);
+    const nameWidth = Math.min(this.view.width * (isNarrow ? 0.94 : 0.82), 11.5);
+    this.name.scale.setScalar(nameWidth * (1 - leave * 0.35));
+    this.name.position.set(0, (isNarrow ? 1.05 : 0.75) + leave * this.view.height * 0.55, 0);
+    this.name.material.opacity = 1 - leave;
+    this.camera.position.x += ((this.pointer.z < -50 ? 0 : this.pointer.x * 0.07) - this.camera.position.x) * 0.05;
+    this.camera.lookAt(0, 0, 0);
+  }
+}

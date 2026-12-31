@@ -36,11 +36,11 @@ export default function GreetingScreen({ onComplete }: GreetingScreenProps) {
         y: "-100%", 
         transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } 
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 text-white select-none"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900 text-white select-none"
     >
       <div className="flex items-center gap-3">
-        <span className="w-2.5 h-2.5 rounded-full bg-purple-500 animate-ping" />
-        <motion.h1
+        <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
+        <motion.p
           key={index}
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -49,7 +49,7 @@ export default function GreetingScreen({ onComplete }: GreetingScreenProps) {
           className="text-4xl md:text-5xl font-extrabold tracking-tight font-sans text-purple-100"
         >
           {greetings[index]}
-        </motion.h1>
+        </motion.p>
       </div>
     </motion.div>
   );
