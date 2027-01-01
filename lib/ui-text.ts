@@ -55,6 +55,8 @@ export const ui = {
   photoSoon: { id: "Foto menyusul", en: "Photo coming soon" },
   seeProjects: { id: "Lihat proyek saya", en: "See my projects" },
 
+  backToPortfolio: { id: "Kembali ke portofolio", en: "Back to portfolio" },
+  readCase: { id: "Baca studi kasusnya", en: "Read the case study" },
   projectsTitle: { id: "Proyek saya", en: "My projects" },
   projectsLead: { id: "Gambarnya diambil langsung dari aplikasinya, dengan data contoh. Klik untuk memperbesar, atau buka demonya dan coba sendiri.", en: "These images come straight from the apps, with sample data. Click to enlarge, or open a demo and try it yourself." },
   openDemo: { id: "Buka demo", en: "Open demo" },
@@ -134,7 +136,6 @@ export function formatRupiah(value: number, lang: Lang) {
 }
 
 export const pricing = {
-  back: { id: "Kembali ke portofolio", en: "Back to portfolio" },
   title: { id: "Dijual berapa sebelum basi?", en: "What price before it spoils?" },
   lead: { id: "Toko punya susu yang sebentar lagi kedaluwarsa. Geser angkanya, lalu buka tokonya dan bandingkan dua rak ini. Harganya dihitung dengan rumus yang sama seperti di aplikasi YieldPulse.", en: "A shop has milk that is about to expire. Move the sliders, then open the shop and compare the two shelves. The prices use the same formula as the YieldPulse app." },
   stock: { id: "Sisa stok", en: "Stock left" },

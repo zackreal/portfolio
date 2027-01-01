@@ -79,6 +79,7 @@ export default function Navbar({ onToast }: { onToast: (message: string) => void
   const { resume } = site;
   const commands: { label: Text; run: () => void }[] = [
     ...links.map((link) => ({ label: link.label, run: () => goTo(`#${link.id}`) })),
+    { label: { id: "Studi kasus Bumi Charcoal", en: "Bumi Charcoal case study" }, run: () => goTo(`${BASE_PATH}/bumi-charcoal`) },
     { label: ui.tryPricing, run: () => goTo(`${BASE_PATH}/yieldpulse`) },
     ...(resume ? [{ label: ui.downloadCv, run: () => goTo(resume) }] : []),
     { label: ui.whatsapp, run: () => goTo(whatsappUrl(t(ui.whatsappMessage))) },

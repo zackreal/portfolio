@@ -36,8 +36,8 @@ function ProjectPanel({ project, isFlipped }: { project: Project; isFlipped: boo
         <p className="mt-5"><strong>{t(ui.madeWith)}</strong> {project.stack.join(", ")}.</p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
           {project.demo && <a href={project.demo} className="button button-primary">{t(ui.openDemo)}<span className="sr-only"> {project.name}</span></a>}
-          {project.tryPath && <Link href={project.tryPath} className="button button-primary">{t(ui.tryPricing)}</Link>}
-          <a href={project.code} className={project.demo || project.tryPath ? "plain-link font-semibold" : "button button-primary"}>{t(ui.viewCode)}<span className="sr-only"> {project.name}</span></a>
+          {project.page && <Link href={project.page.path} className={`button ${project.demo ? "button-outline" : "button-primary"}`}>{t(ui[project.page.label])}</Link>}
+          <a href={project.code} className={project.demo || project.page ? "plain-link font-semibold" : "button button-primary"}>{t(ui.viewCode)}<span className="sr-only"> {project.name}</span></a>
         </div>
       </div>
     </article>

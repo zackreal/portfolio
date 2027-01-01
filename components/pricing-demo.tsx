@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Moon, Sun } from "lucide-react";
 import Footer from "@/components/layout/footer";
+import PageBar from "@/components/layout/page-bar";
 import SectionTitle from "@/components/section-title";
 import PriceMap from "@/components/price-map";
 import Slider from "@/components/slider";
 import StoreShelf, { type ShelfState } from "@/components/store-shelf";
 import type { Text } from "@/lib/content";
-import { useLang, useTheme } from "@/lib/preferences";
+import { useLang } from "@/lib/preferences";
 import { averageOutcome, drawBuyers, NORMAL_PRICE, planPrices, PRICES, WASTE_COST } from "@/lib/pricing";
-import { formatRupiah, pricing, ui } from "@/lib/ui-text";
+import { formatRupiah, pricing } from "@/lib/ui-text";
 
 const MAX_STOCK = 30;
 const MAX_DAYS = 7;
@@ -30,8 +29,7 @@ interface Run {
 }
 
 export default function PricingDemo() {
-  const { lang, t, toggleLang } = useLang();
-  const { theme, toggleTheme } = useTheme();
+  const { lang, t } = useLang();
   const [stock, setStock] = useState(15);
   const [days, setDays] = useState(4);
   const [cost, setCost] = useState(10_000);
@@ -98,17 +96,7 @@ export default function PricingDemo() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="nav-row">
-          <Link href="/#yieldpulse" className="nav-home"><span aria-hidden="true" className="logo-mark">Z</span><span>{t(pricing.back)}</span></Link>
-          <div className="flex">
-            <button type="button" onClick={toggleLang} aria-label={t(ui.switchLang)} className="icon-button">{lang === "id" ? "EN" : "ID"}</button>
-            <button type="button" onClick={toggleTheme} aria-label={t(theme === "dark" ? ui.toLight : ui.toDark)} className="icon-button">
-              {theme === "dark" ? <Sun aria-hidden="true" className="size-[18px]" /> : <Moon aria-hidden="true" className="size-[18px]" />}
-            </button>
-          </div>
-        </div>
-      </header>
+      <PageBar backTo="/#yieldpulse" />
 
       <main id="main" className="wide pb-20 pt-12">
         <div className="px-2 sm:px-6">

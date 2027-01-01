@@ -36,6 +36,7 @@
   --tile: #ffffff;
   --page: #ffffff;
   --page-tint: #e2f4ff;
+  --code: #0f2f4d;
   --deep: #0d4b8d;
   --deep-soft: #cfe6fb;
   --edge-accent: #ffc9a3;
@@ -91,6 +92,7 @@ html[data-theme="dark"] {
   --tile: #ffffff;
   --page: #14344f;
   --page-tint: #1a4162;
+  --code: #0c2236;
   --deep: #0e283f;
   --deep-soft: #b9d3e7;
   --edge-accent: #62a8dc;
@@ -1148,17 +1150,20 @@ html[data-theme="dark"] {
     transition: background-color 0.25s, color 0.25s;
   }
 
-  .risk[data-level="green"] {
+  .risk[data-level="green"],
+  .risk-pill[data-level="green"] {
     background: #1b6e46;
     color: #ffffff;
   }
 
-  .risk[data-level="yellow"] {
+  .risk[data-level="yellow"],
+  .risk-pill[data-level="yellow"] {
     background: #ffd25e;
     color: var(--solid);
   }
 
-  .risk[data-level="red"] {
+  .risk[data-level="red"],
+  .risk-pill[data-level="red"] {
     background: #b3261e;
     color: #ffffff;
   }
@@ -1250,6 +1255,224 @@ html[data-theme="dark"] {
     letter-spacing: -0.03em;
     transform-origin: left center;
     animation: tag 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  /* Studi kasus */
+  .case {
+    padding-block: 56px 88px;
+  }
+
+  .case-head {
+    display: grid;
+    gap: 40px 72px;
+  }
+
+  .case-head .section-title {
+    margin-top: 10px;
+    font-size: clamp(44px, 7.6vw, 104px);
+    line-height: 1;
+  }
+
+  .case-title {
+    font-size: clamp(32px, 4.4vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .facts {
+    display: grid;
+    align-content: end;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid var(--line);
+    padding-block: 14px;
+  }
+
+  .facts dd {
+    grid-row: 1;
+    grid-column: 1;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 56px;
+    letter-spacing: -0.04em;
+  }
+
+  .facts dt {
+    grid-column: 2;
+  }
+
+  .case-run {
+    margin-top: 72px;
+    padding-block: 64px 72px;
+    background: var(--page-tint);
+  }
+
+  .run {
+    margin-top: 32px;
+  }
+
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .stages button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    min-height: 56px;
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: left;
+    transition: background-color 0.25s, color 0.25s, transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+
+  .stage-number {
+    min-width: 1.4em;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .stages li[data-state="ahead"] button {
+    background: var(--card-solid);
+  }
+
+  .stages li[data-state="done"] button {
+    background: var(--tone-2);
+    color: var(--solid);
+  }
+
+  .stages li[data-state="now"] button {
+    background: var(--tone-4);
+    color: #ffffff;
+  }
+
+  .stages li[data-state="ahead"] button:hover,
+  .stages li[data-state="done"] button:hover {
+    transform: translateY(-3px);
+  }
+
+  .stages li[data-pending="true"] button {
+    background: var(--accent);
+    color: var(--solid);
+  }
+
+  .run-body {
+    display: grid;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .run-controls {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    border-radius: var(--r-lg);
+    padding: clamp(20px, 2.6vw, 32px);
+  }
+
+  .reason {
+    border-radius: var(--r-md);
+    padding: 16px;
+    background: var(--accent-soft);
+  }
+
+  .views {
+    display: grid;
+    gap: 4px;
+  }
+
+  .views li {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    border-radius: var(--r-md);
+    padding: 18px 22px;
+    background: var(--card-solid);
+  }
+
+  .views h3 {
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .risk-pill {
+    display: inline-block;
+    border-radius: var(--r-sm);
+    padding: 4px 12px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .records {
+    min-width: 0;
+    border-radius: var(--r-md);
+    padding: clamp(18px, 2.4vw, 28px);
+    background: var(--card-solid);
+  }
+
+  .code {
+    overflow-x: auto;
+    margin-top: 10px;
+    border-radius: var(--r-md);
+    padding: 18px 20px;
+    background: var(--code);
+    color: #dcecfb;
+    font: 15px/24px Consolas, Menlo, "Liberation Mono", monospace;
+  }
+
+  .records .code {
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 21px;
+  }
+
+  .records .code span {
+    display: block;
+    animation: place 0.25s ease-out backwards;
+  }
+
+  .records .code span[data-call="true"] {
+    color: #ffc996;
+  }
+
+  .decisions {
+    margin-top: 28px;
+  }
+
+  .decisions > li {
+    display: grid;
+    gap: 12px 56px;
+    border-top: 1px solid var(--line);
+    padding-block: 32px;
+  }
+
+  .case-end {
+    display: grid;
+    align-items: center;
+    gap: 36px 56px;
+    margin-top: 88px;
+  }
+
+  .case-shot {
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-lg);
+    box-shadow: 0 26px 50px -24px rgb(23 50 74 / 0.6);
   }
 
   /* Kontak, penutup halaman yang menyatu dengan footer */
@@ -2038,6 +2261,39 @@ html[data-theme="dark"] {
 }
 
 @media (min-width: 1024px) {
+  .case-head {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  }
+
+  .stages {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .stages button {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 112px;
+    padding: 8px;
+    font-size: 15px;
+  }
+
+  .run-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .records {
+    grid-column: 1 / -1;
+  }
+
+  .decisions > li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-end {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .proof-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -2222,6 +2478,16 @@ html[data-transition="theme"]::view-transition-new(root) {
 @keyframes pop {
   from {
     transform: scale(1.7);
+  }
+}
+
+@media (min-width: 1200px) {
+  .run-body {
+    grid-template-columns: minmax(0, 9fr) minmax(0, 10fr) minmax(0, 11fr);
+  }
+
+  .records {
+    grid-column: auto;
   }
 }
 

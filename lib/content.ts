@@ -18,8 +18,8 @@ export interface Project {
   /** Keterangan tiap gambar. Berkasnya ada di public/proyek dengan nama `<id>-<urutan>.webp`. */
   shots: Text[];
   demo: string | null;
-  /** Halaman di situs ini untuk mencoba bagian utama proyeknya. */
-  tryPath?: string;
+  /** Halaman di situs ini tentang proyeknya: demo kecil atau studi kasus. */
+  page?: { path: string; label: "tryPricing" | "readCase" };
   code: string;
 }
 
@@ -47,6 +47,7 @@ export const projects: Project[] = [
       { id: "Portal pembeli: posisi order dan dokumen ekspornya", en: "Buyer portal: order position and export documents" },
     ],
     demo: "https://zackreal.github.io/SystemLacak/",
+    page: { path: "/bumi-charcoal", label: "readCase" },
     code: "https://github.com/zackreal/SystemLacak",
   },
   {
@@ -96,7 +97,7 @@ export const projects: Project[] = [
       { id: "Rancangan halaman simulasi, angkanya masih contoh", en: "Simulation page design, still with sample numbers" },
     ],
     demo: null,
-    tryPath: "/yieldpulse",
+    page: { path: "/yieldpulse", label: "tryPricing" },
     code: "https://github.com/zackreal/yield-pulse",
   },
   {
