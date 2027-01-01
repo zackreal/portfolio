@@ -1121,33 +1121,135 @@ html[data-theme="dark"] {
     color: var(--solid);
   }
 
-  .bubble {
-    position: relative;
+  /* Bukti yang bisa dicoba */
+  .proof-list {
+    display: grid;
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  .proof-card {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: 18px;
     border-radius: var(--r-lg);
-    padding: 24px;
+    padding: clamp(20px, 2.2vw, 28px);
+    box-shadow: 0 14px 30px -18px rgb(23 50 74 / 0.45);
   }
 
-  .bubble::after {
-    position: absolute;
-    left: 28px;
-    bottom: -15px;
-    border: 16px solid transparent;
-    border-top-color: inherit;
-    border-bottom: 0;
-    border-left: 0;
-    content: "";
+  .proof-result {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
   }
 
-  .bubble.world-sky::after {
-    border-top-color: var(--tone-1);
+  .risk {
+    border-radius: var(--r-md);
+    padding: 16px 18px;
+    transition: background-color 0.25s, color 0.25s;
   }
 
-  .bubble.world-light::after {
-    border-top-color: var(--paper);
+  .risk[data-level="green"] {
+    background: #1b6e46;
+    color: #ffffff;
   }
 
-  .bubble-item:nth-child(2) {
-    margin-top: 32px;
+  .risk[data-level="yellow"] {
+    background: #ffd25e;
+    color: var(--solid);
+  }
+
+  .risk[data-level="red"] {
+    background: #b3261e;
+    color: #ffffff;
+  }
+
+  .risk-scale,
+  .price-steps {
+    display: flex;
+    gap: 2px;
+    margin-top: 8px;
+  }
+
+  .risk-scale i {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    height: 30px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 700;
+    transition: background-color 0.25s, transform 0.25s;
+  }
+
+  .risk-scale i[data-level="green"] {
+    background: #1b6e46;
+    color: #ffffff;
+  }
+
+  .risk-scale i[data-level="yellow"] {
+    background: #ffd25e;
+    color: var(--solid);
+  }
+
+  .risk-scale i[data-level="red"] {
+    background: #b3261e;
+    color: #ffffff;
+  }
+
+  .risk-scale i[data-now="true"] {
+    outline: 2px solid var(--solid);
+    outline-offset: 1px;
+    transform: translateY(-5px);
+  }
+
+  .price-steps span {
+    display: grid;
+    flex: 1;
+    grid-template-rows: 64px auto;
+    justify-items: center;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+
+  .price-steps i {
+    width: 100%;
+    height: 100%;
+    background: var(--tone-2);
+    transform-origin: bottom;
+    transition: transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1), background-color 0.2s;
+  }
+
+  .price-steps span[data-now="true"] i {
+    background: var(--tone-4);
+  }
+
+  .match {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 6px 12px;
+    min-height: 62px;
+  }
+
+  .match i {
+    grid-column: 1 / -1;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--tone-4);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .proof-price {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 48px;
+    letter-spacing: -0.03em;
+    transform-origin: left center;
+    animation: tag 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
   }
 
   /* Kontak, penutup halaman yang menyatu dengan footer */
@@ -1610,19 +1712,6 @@ html[data-theme="dark"] {
     animation: hang 1.7s ease-in-out calc(var(--i) * 180ms) backwards;
   }
 
-  /* Testimoni masuk seperti pesan chat, membesar dari ekornya */
-  .reveal-chat {
-    transform-origin: 30px 85%;
-  }
-
-  [data-reveal="wait"] .reveal-chat {
-    transform: scale(0);
-  }
-
-  [data-reveal="show"] .reveal-chat {
-    animation: chat 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i) * 420ms) backwards;
-  }
-
   /* Logo terbalik satu per satu seperti kartu */
   [data-reveal="wait"] .reveal-flip {
     transform: perspective(500px) rotateY(90deg);
@@ -1949,6 +2038,10 @@ html[data-theme="dark"] {
 }
 
 @media (min-width: 1024px) {
+  .proof-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .experience-list {
     grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
   }
@@ -2063,12 +2156,6 @@ html[data-theme="dark"] {
 
   82% {
     transform: rotate(-1deg);
-  }
-}
-
-@keyframes chat {
-  from {
-    transform: scale(0);
   }
 }
 

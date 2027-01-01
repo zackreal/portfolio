@@ -1,19 +1,18 @@
 "use client";
 
+import Proof from "@/components/proof";
 import SectionTitle from "@/components/section-title";
 import ProjectSymbol from "@/components/symbols";
 import { order, useReveal } from "@/hooks/use-reveal";
-import { experiences, projects, testimonials } from "@/lib/content";
+import { experiences, projects } from "@/lib/content";
 import { useLang } from "@/lib/preferences";
 import { ui } from "@/lib/ui-text";
 
 const badgeStyles = ["badge-solid", "badge-soft"];
-const bubbleStyles = ["world-sky", "world-light", "world-sky"];
 
 export default function Experience() {
   const { t } = useLang();
   const badges = useReveal<HTMLOListElement>();
-  const quotes = useReveal<HTMLDivElement>();
   return (
     <section id="experience" aria-labelledby="experience-title" className="wrap">
       <SectionTitle id="experience-title" text={t(ui.experienceTitle)} />
@@ -49,15 +48,7 @@ export default function Experience() {
         ))}
       </ol>
 
-      <h2 className="mt-24 max-w-[16em] text-3xl font-extrabold leading-10">{t(ui.quotesTitle)}</h2>
-      <div ref={quotes} className="mt-8 grid items-start gap-6 lg:grid-cols-3">
-        {testimonials.map((testimonial, index) => (
-          <figure key={testimonial.quote} className="bubble-item reveal-chat" style={order(index)}>
-            <blockquote lang="id" className={`bubble world ${bubbleStyles[index]}`}>{testimonial.quote}</blockquote>
-            <figcaption className="mt-5 pl-2 font-semibold">{t(testimonial.from)}</figcaption>
-          </figure>
-        ))}
-      </div>
+      <Proof />
     </section>
   );
 }

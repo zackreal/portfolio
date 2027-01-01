@@ -61,8 +61,8 @@ export const projects: Project[] = [
       en: "An app with two sides. The admin handles orders, payments, and complaints. Customers book a pickup, see how far their laundry is, and redeem points.",
     },
     detail: {
-      id: "Pelanggan dikelompokkan dari kapan terakhir datang, seberapa sering, dan berapa belanjanya. Yang lama tidak kembali ditandai, supaya bisa dikirimi promo sebelum benar-benar pergi.",
-      en: "Customers are grouped by how recently they came, how often, and how much they spent. Those who have not returned are flagged, so they can get an offer before they leave for good.",
+      id: "Halaman adminnya menampilkan pelanggan per kelompok: kapan terakhir datang, seberapa sering, dan berapa belanjanya. Yang lama tidak kembali punya halaman sendiri, supaya bisa dikirimi promo sebelum benar-benar pergi.",
+      en: "The admin side shows customers by segment: how recently they came, how often, and how much they spent. Those drifting away get their own page, so they can receive an offer before they leave for good.",
     },
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     shots: [
@@ -166,7 +166,7 @@ export const experiences: Experience[] = [
       { id: "Mengembangkan GlowPOS, aplikasi kasir salon, dengan Nuxt 3, Prisma, dan PostgreSQL.", en: "Developing GlowPOS, a salon checkout app, with Nuxt 3, Prisma, and PostgreSQL." },
       { id: "Merancang antarmuka dan design system di Figma, lalu menerapkannya ke kode.", en: "Designing the interface and design system in Figma, then building it in code." },
       { id: "Membuat portal terpisah untuk admin, pemilik, dan pembeli, masing-masing hanya melihat yang mereka perlukan.", en: "Building separate portals for admins, owners, and buyers, each showing only what they need." },
-      { id: "Menulis hitungan di balik layarnya: harga dinamis, pengelompokan pelanggan, dan peringkat jurusan.", en: "Writing the logic behind the screens: dynamic pricing, customer grouping, and ranking study programmes." },
+      { id: "Menulis hitungan di balik layarnya: harga dinamis, status risiko order, dan peringkat jurusan.", en: "Writing the logic behind the screens: dynamic pricing, order risk, and ranking study programmes." },
     ],
     hasProjects: true,
   },
@@ -194,11 +194,4 @@ export const certificates = [
   { id: "fullstack", title: "Fullstack Web Development & Database Systems", issuer: "Academic Project & Intensive Certification", year: "2025" },
   { id: "data-mining", title: "Data Mining & CRISP-DM Methodology", issuer: "Sistem Informasi UPNVJ", year: "2025" },
   { id: "enterprise", title: "Enterprise Information Systems Architecture", issuer: "UPN \"Veteran\" Jakarta", year: "2025" },
-];
-
-/** Kutipan ditulis dalam bahasa aslinya, jadi tidak diterjemahkan. */
-export const testimonials: { quote: string; from: Text }[] = [
-  { quote: "Zacky adalah pengembang berbakat yang sangat teliti. Proyek SIMAD di LPDB-KUMKM diselesaikan dengan arsitektur bersih, ekstraksi PDF cepat, dan BAST yang sangat rapi.", from: { id: "Pembimbing, LPDB-KUMKM", en: "Supervisor, LPDB-KUMKM" } },
-  { quote: "Desain UI/UX dan sistem POS yang dibuat oleh Zavilum sangat interaktif dan responsif. Pengalaman pengguna salon kami meningkat drastis!", from: { id: "Pemilik salon, pengguna GlowPOS", en: "Salon owner, GlowPOS user" } },
-  { quote: "Kemampuan analisis BPMN dan penguasaan tech stack modern Zacky menjadikannya developer yang solutif baik di ranah frontend maupun backend.", from: { id: "Dosen Sistem Informasi, UPNVJ", en: "Information Systems lecturer, UPNVJ" } },
 ];

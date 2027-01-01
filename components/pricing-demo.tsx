@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import Footer from "@/components/layout/footer";
 import SectionTitle from "@/components/section-title";
 import PriceMap from "@/components/price-map";
+import Slider from "@/components/slider";
 import StoreShelf, { type ShelfState } from "@/components/store-shelf";
 import type { Text } from "@/lib/content";
 import { useLang, useTheme } from "@/lib/preferences";
@@ -26,19 +27,6 @@ interface Run {
   daysLeft: number;
   smart: ShelfState;
   fixed: ShelfState;
-}
-
-function Slider({ label, value, text, onChange, ...range }: { label: string; value: number; text: string; onChange: (value: number) => void; min: number; max: number; step?: number }) {
-  const id = useId();
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="font-semibold">{label}</label>
-        <output htmlFor={id} className="text-xl font-extrabold tabular-nums">{text}</output>
-      </div>
-      <input id={id} type="range" value={value} aria-valuetext={text} onChange={(event) => onChange(Number(event.target.value))} className="range" {...range} />
-    </div>
-  );
 }
 
 export default function PricingDemo() {
