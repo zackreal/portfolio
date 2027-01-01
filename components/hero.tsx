@@ -109,7 +109,7 @@ export default function Hero({ isOpen }: { isOpen: boolean }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <button type="button" onClick={showWork} className="button button-primary">{t(ui.seeWork)}</button>
             <a href="#contact" className="button button-outline">{t(ui.contactMe)}</a>
-            <a href={site.resume} download className="plain-link">{t(ui.downloadCv)}</a>
+            {site.resume && <a href={site.resume} download className="plain-link">{t(ui.downloadCv)}</a>}
           </div>
         </div>
 

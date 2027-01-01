@@ -1910,6 +1910,11 @@ html[data-theme="dark"] {
 }
 
 @media (max-width: 767px) {
+  /* Ruang untuk tombol musik di pojok bawah */
+  .storm-intro {
+    padding-bottom: 80px;
+  }
+
   /* Pencarian cepat memakai papan ketik, jadi di HP ruangnya dipakai untuk nama bagian */
   .nav-search {
     display: none;

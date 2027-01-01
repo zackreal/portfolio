@@ -76,10 +76,11 @@ export default function Navbar({ onToast }: { onToast: (message: string) => void
   }
 
   const goTo = (url: string) => window.location.assign(url);
+  const { resume } = site;
   const commands: { label: Text; run: () => void }[] = [
     ...links.map((link) => ({ label: link.label, run: () => goTo(`#${link.id}`) })),
     { label: ui.tryPricing, run: () => goTo(`${BASE_PATH}/yieldpulse`) },
-    { label: ui.downloadCv, run: () => goTo(site.resume) },
+    ...(resume ? [{ label: ui.downloadCv, run: () => goTo(resume) }] : []),
     { label: ui.whatsapp, run: () => goTo(whatsappUrl(t(ui.whatsappMessage))) },
     { label: { id: `Salin ${site.email}`, en: `Copy ${site.email}` }, run: copyEmail },
     { label: theme === "dark" ? ui.toLight : ui.toDark, run: toggleTheme },

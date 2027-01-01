@@ -4,7 +4,8 @@ export const BASE_PATH = "/portfolio";
 export const site = {
   name: "Zacky Farel Muhammad",
   email: "farelzacky2@gmail.com",
-  resume: `${BASE_PATH}/resume.pdf`,
+  /** Isi dengan `${BASE_PATH}/resume.pdf` kalau CV-nya sudah siap, tombolnya muncul sendiri. */
+  resume: null as string | null,
   repository: "https://github.com/zackreal/portfolio",
   github: "https://github.com/zackreal" as string | null,
   linkedin: "https://www.linkedin.com/in/zacky-farel" as string | null,
